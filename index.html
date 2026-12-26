@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marvel Tree</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#090b10;color:#f5f6fa;font:15px system-ui;overflow:hidden}
+main{position:fixed;inset:0;touch-action:none;cursor:grab;background:radial-gradient(circle,#ffffff13 1px,transparent 1px) 0 0/26px 26px,radial-gradient(ellipse at 50% 75%,#191926,transparent 70%)}
+main:active{cursor:grabbing}header,nav,aside{position:fixed;display:flex;align-items:center;gap:8px}header{top:24px;left:24px;font:bold 28px Impact,sans-serif;letter-spacing:2px}b{background:#e52032;padding:2px 5px;letter-spacing:-1px}
+nav{bottom:22px;right:22px}button,input{font:inherit;color:inherit;background:#191c25;border:1px solid #ffffff20;border-radius:10px;padding:12px;cursor:pointer}button:hover{background:#303441}nav button{min-width:46px;font-size:20px}
+#world{position:absolute;transform-origin:0 0}svg{position:absolute;overflow:visible;pointer-events:none}
+article{position:absolute;width:140px;text-align:center;font-weight:600;line-height:19px}img,.placeholder{width:140px;height:210px;object-fit:cover;display:grid;place-items:center;border-radius:9px;border:1px solid var(--color);background:linear-gradient(145deg,#292d3b,#101118);font:48px Impact;color:var(--color);margin-bottom:8px;box-shadow:0 12px 25px #0007}
+article span{height:58px;background:#101118;border-radius:0 0 8px 8px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+aside{left:24px;top:90px;flex-direction:column;align-items:start;max-height:38vh;overflow:auto}aside button{border-left:4px solid var(--color);font-size:13px}
+section,dialog{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;width:min(420px,90vw);margin:0;color:inherit}section{pointer-events:none}h1{font-size:26px;margin:14px 0 8px}p{color:#adb1c1;line-height:1.6}dialog{background:#151821;border:1px solid #383c49;border-radius:18px;padding:24px}dialog::backdrop{background:#0009}input{width:100%;margin-bottom:14px;cursor:text}.add{background:#d41d32;font-weight:600}.add:hover{background:#ed3044}#open{position:fixed;right:24px;top:22px}#error{color:#ff8290}
+
+#finder{position:fixed;left:50%;top:20px;transform:translateX(-50%);width:min(360px,40vw)}
+#find{margin:0;cursor:text}#results,aside:not(:empty){background:#10131bf5;padding:8px;border:1px solid #ffffff26;border-radius:12px;max-height:48vh;overflow:auto;box-shadow:0 10px 24px #0006}
+#results button,aside button{display:block;width:100%;text-align:left;background:transparent;border:0;padding:9px;font-size:13px}
+#results button:hover,aside button:hover{background:#303441}
+aside{width:240px;gap:0;font-size:13px}aside button:first-child{color:#ff9098;font-weight:700}
+article[aria-pressed=true],article:focus-visible,#world:not(:has([aria-pressed=true])) article:hover{outline:3px solid white;border-radius:10px}
+#world article,#world path{transition:opacity .15s ease,filter .15s ease,stroke-width .15s ease}
+@media(prefers-reduced-motion:reduce){#world article,#world path{transition:none}}
+article span{font-size:14px;line-height:18px}
+article em{position:absolute;top:5px;left:5px;max-width:130px;font:600 11px/15px system-ui;padding:3px 6px;background:#070913e8;border-radius:5px}
+@media(max-width:720px){header{font-size:20px;top:14px;left:12px}#open{top:9px;right:12px;padding:8px}#finder{top:56px;width:calc(100vw - 24px)}aside{top:auto;bottom:84px;left:12px;width:calc(100vw - 24px)}aside:not(:empty){max-height:17vh}nav{bottom:12px;right:12px}}
+
+
+article span{padding:2px 3px}
+main{inset:82px 0 0;overflow:hidden}
+#world{top:-82px}
+header{top:22px}
+aside:not(:empty){max-height:calc(100vh - 184px)}aside button{flex-shrink:0}
+
+@media(max-width:720px){main{inset:110px 0 0}#world{top:-110px}}
+:root{--past:#ffbf47;--next:#35ead8}
+#key{position:fixed;left:22px;bottom:22px;background:#10131bf5;border:1px solid #ffffff26;border-radius:12px;padding:12px 16px;font-size:14px;pointer-events:none}
+#key span:first-child{color:var(--past);margin-right:18px}
+#key span:nth-child(2){color:var(--next)}
+@media(max-width:650px){#key{left:12px;bottom:74px;font-size:12px;padding:8px 10px}}
+
+aside:empty{display:none}
+aside:not(:empty){top:92px;bottom:auto;left:18px;width:min(306px,32vw);max-height:calc(100vh - 184px);padding:0;display:block;overflow:auto;scrollbar-color:#505460 transparent}
+aside .heading{position:sticky;top:0;background:#171a23;border-bottom:1px solid #ffffff18;padding:15px 38px 14px 15px;font-size:15px;font-weight:650}
+aside .heading small{display:block;color:var(--past);font-size:12px;margin-bottom:5px}
+aside .heading button{position:absolute;top:8px;right:5px;width:32px;color:white;text-align:center;font-size:18px;padding:5px}
+aside ol{padding:0;margin:0;list-style:none;counter-reset:step}
+aside li{border-bottom:1px solid #ffffff0c;counter-increment:step}
+aside li button:first-child{display:grid;grid-template-columns:21px 36px 1fr;align-items:center;gap:9px;padding:9px 12px;color:inherit;line-height:1.35;border-radius:0}
+aside li button::before{content:counter(step,decimal-leading-zero);color:var(--past);font-variant-numeric:tabular-nums}
+aside li button:is(:hover,:focus-visible){background:#262b38;box-shadow:inset 3px 0 var(--past);outline:none}
+aside li img,aside .mini{width:36px;height:54px;object-fit:cover;border:0;border-radius:4px;margin:0;box-shadow:none}
+aside .mini{display:grid;place-items:center;background:#333948}
+aside time{display:block;margin-top:3px;color:#a4aabc;font-size:11px}
+aside p{margin:12px 15px}
+@media(max-width:720px){aside:not(:empty){top:auto;left:10px;bottom:122px;width:min(310px,90vw);max-height:31vh}}
+#future:not(:empty){left:auto;right:18px;--past:var(--next)}
+aside:not(:empty){width:min(296px,26vw);overscroll-behavior:contain}
+@media(max-width:800px){
+ aside:not(:empty),#future:not(:empty){top:auto;bottom:120px;width:calc(50vw - 12px);max-height:32vh;font-size:12px}
+ aside:not(:empty){left:8px}#future:not(:empty){right:8px}
+ aside li button:first-child{grid-template-columns:16px 26px 1fr;gap:5px;padding:7px;font-size:12px;overflow-wrap:anywhere}
+ aside li img,aside .mini{width:26px;height:39px}
+ aside .heading{padding:8px 28px 8px 8px;font-size:12px}
+}
+#series{font:600 13px system-ui;color:white;background:#191c25;border:1px solid #ffffff26;padding:0 10px;height:48px;max-width:155px;border-radius:10px;cursor:pointer}
+@media(max-width:650px){#series{max-width:27vw;padding:0 4px}nav{gap:4px}nav button{min-width:33px;padding:8px}}
+article[title="Spider-Ham: Caught in a Ham"] img{object-fit:contain}aside li small{display:block;color:#c3b8ea;font-size:10px;margin-top:2px}
+#key small{display:block;margin-top:5px;color:#c3b8ea;font-size:11px}
+#caption{position:fixed;pointer-events:none;z-index:5;max-width:min(330px,92vw);background:#10131bf7;border:1px solid #474c5c;border-radius:8px;padding:9px 13px;font-weight:600;font-size:14px;box-shadow:0 6px 20px #0008}
+#world[data-small] article em,#world[data-small] article small{visibility:hidden}
+#world[data-small] article span{display:none}
+#world[data-small] article img{height:276px;margin:0;object-fit:contain;background:#12151b}
+</style>
+<div id="caption" hidden></div>
+<main><div id="world"></div></main>
+<header><b>MARVEL</b> TREE</header>
+<aside aria-label="İzleme sırası"></aside><aside id="future" aria-label="Devam eden hikâyeler"></aside><div id="finder"><input id="find" type="search" placeholder="Film veya dizi ara" aria-label="Yapım ara" autocomplete="off"><div id="results" hidden></div></div>
+<section><svg style="position:static" width="124" height="110" fill="none" stroke-width="3"><path stroke="#ff475d" d="M14 94V79Q14 66 38 66T62 49V12"/><path stroke="#52c5ff" d="M110 94V79Q110 66 86 66T62 49"/><path stroke="#ffc35a" d="M62 94V49"/><g fill="#fff"><circle cx="62" cy="12" r="6"/><circle cx="62" cy="49" r="5"/><circle cx="14" cy="94" r="5"/><circle cx="62" cy="94" r="5"/><circle cx="110" cy="94" r="5"/></g></svg>
+<h1>İlk hikâyeyi ekle</h1><p>Filmleri ve dizileri → ile sırala.<br>Ortak yapımlar aynı posterde birleşir.</p></section>
+<button id="open" class="add">+ Zincir ekle</button>
+<nav><button title="Uzaklaştır">−</button><button title="Ağacı sığdır">⛶</button><button title="Yakınlaştır">+</button><button id="center" style="font-size:14px">Endgame</button><select id="series" aria-label="Seriye git"></select></nav>
+<dialog><form><h2>Yeni hikâye zinciri</h2><input required placeholder="Hikâye kolu" aria-label="Hikâye adı"><input required placeholder="Film → Dizi → Film" aria-label="Zincir"><p>Aynı adlı farklı yapımlar için yılı da yaz. Bu ekleme yalnızca bu tarayıcıda saklanır.</p><div id="error"></div><button type="button">Vazgeç</button> <button class="add">Ekle</button></form></dialog>
+<div id="key" hidden><span>↓ Önceki yapımlar</span><span>↑ Devam eden hikâyeler</span><small>┄┄ Karakter bağlantısı · İsteğe bağlı</small></div>
+<script src="stories.js"></script>
+<script>
+const $=s=>document.querySelector(s),world=$('#world'),main=$('main'),dialog=$('dialog')
+let extra=[],x=0,y=0,z=1,w=0,h=0
+try{extra=JSON.parse(localStorage.marvelTree||'[]')}catch{}
+function layout(chains){
+ const nodes=new Map,edges=[],colors=new Map
+ for(const [name,titles] of chains){
+ if(!colors.has(name))colors.set(name,'hsl('+colors.size*137.508%360+' 85% 65%)')
+ const color=colors.get(name)
+ let prev
+ for(const title of titles){
+ if(!nodes.has(title))nodes.set(title,{title,color,names:new Set,out:[],level:0,count:0})
+ const n=nodes.get(title);n.names.add(name)
+ if(prev&&!prev.out.includes(n)){prev.out.push(n);n.count++;edges.push({a:prev,b:n,color,name,context:optionalLinks.get(prev.title+'→'+n.title)})}
+ prev=n
+ }}
+ const queue=[...nodes.values()].filter(n=>!n.count)
+ for(const n of queue)for(const child of n.out){child.level=Math.max(child.level,n.level+1);if(!--child.count)queue.push(child)}
+ if(queue.length!==nodes.size)throw Error('Bu bağlantı bir döngü oluşturuyor.')
+
+
+ // Use a narrow pass-through point for every intermediate level of a long edge.
+ const ids=new Map(catalog.map(([id,,,,title])=>[title,id]))
+ const rows=[]
+ const row=i=>rows[i]??=[]
+ for(const n of queue){
+   n.level=Math.max(n.level,meta.get(n.title)?.row??0)
+   for(const child of n.out)child.level=Math.max(child.level,n.level+1)
+   n.key=ids.get(n.title)||n.title
+   n.half=162
+   n.adj=[]
+   row(n.level).push(n)
+ }
+ for(const edge of edges){
+   const {a,b}=edge
+   edge.points=[a]
+   for(let i=a.level+1;i<b.level;i++){
+     const p={key:a.key+'>'+b.key,level:i,half:30,adj:[]}
+     row(i).push(p)
+     edge.points.push(p)
+   }
+   edge.points.push(b)
+   for(let i=1;i<edge.points.length;i++){
+     const p=edge.points[i-1],q=edge.points[i]
+     p.adj.push(q);q.adj.push(p)
+   }
+ }
+ // Keep independent series in fixed columns outside the central story.
+ const sideColumns=[...wings.map((keys,side)=>{
+   const cols=[...new Set(keys.map(k=>meta.get(titles[k]).col))].sort((a,b)=>a-b)
+   return new Map(keys.map(k=>[k,(side?1:-1)*(2980+250*(side?cols.indexOf(meta.get(titles[k]).col):cols.length-1-cols.indexOf(meta.get(titles[k]).col)))]))
+ })]
+ const bands=rows.map((r,i)=>{
+   const keys=levels[i]||[]
+   const band=[]
+   for(const p of r){
+     const key=p.title?p.key:(p.key==='miles>across'?'miles':null)
+     const fixed=sideColumns[0].get(key)??sideColumns[1].get(key)
+     if(fixed===undefined)band.push(p)
+     else p.x=fixed
+   }
+   const rank=p=>keys.includes(p.key)?keys.indexOf(p.key):keys.length
+   band.sort((a,b)=>rank(a)-rank(b))
+   let cursor=-band.reduce((sum,p)=>sum+p.half,0)
+   for(const p of band){p.x=p.base=cursor+p.half;cursor+=2*p.half}
+   return band
+ })
+ // Project neighbor averages onto the ordered row with minimum clearances.
+ for(let pass=0;pass<40;pass++)for(const band of bands){
+   const pools=[]
+   for(const p of band){
+     let w=.12,sum=0
+     for(const q of p.adj){
+       const weight=(!p.title&&!q.title)?6:1
+       sum+=weight*(q.x-p.base);w+=weight
+     }
+     pools.push({items:[p],sum,w})
+     while(pools.length>1){
+       const a=pools.at(-2),b=pools.at(-1)
+       if(a.sum/a.w<=b.sum/b.w)break
+       a.items.push(...b.items);a.sum+=b.sum;a.w+=b.w;pools.pop()
+     }
+   }
+   for(const pool of pools)for(const p of pool.items)p.x=p.base+pool.sum/pool.w
+ }
+ const all=rows.flat(),pad=150
+ const min=Math.min(...all.map(n=>n.x))-pad
+ for(const n of all){n.x=Math.round(n.x-min);n.y=(rows.length-1-n.level)*430}
+ const width=Math.max(...all.map(n=>n.x))+pad
+ return {queue,edges,colors,width,height:(rows.length-1)*430+276}
+}
+
+// A shared vertical easing curve preserves endpoint order throughout each gap.
+function routes(edges){
+ for(const edge of edges)for(const side of ['a','b']){
+   const point=e=>side==='a'?e.points[1]:e.points.at(-2)
+   const group=edges.filter(e=>e[side]===edge[side]).sort((p,q)=>point(p).x-point(q).x)
+   const step=Math.min(20,122/Math.max(1,group.length-1))
+   edge[side+'X']=edge[side].x+(group.indexOf(edge)-(group.length-1)/2)*step
+ }
+ for(const e of edges)e.steps=e.points.slice(1).map((p,i)=>({
+   y:e.points[i].y,from:i===0?e.aX:e.points[i].x,to:p===e.b?e.bX:p.x
+ }))
+ return edges
+}
+function connector(edge){
+ let d='M'+edge.aX+' '+edge.a.y
+ for(const {from,to,y} of edge.steps){
+   d+=' C'+from+' '+(y-86)+' '+to+' '+(y-68)+' '+to+' '+(y-154)
+   if(y-430!==edge.b.y)d+=' V'+(y-430)
+ }
+ return d
+}
+
+function watchOrder(root,edges,forward=false){
+ const incoming=new Map()
+ for(const {a,b} of edges){
+   if(!incoming.has(b))incoming.set(b,[])
+   incoming.get(b).push(a)
+ }
+ const pending=new Set([root])
+ for(const node of pending)for(const next of (forward?node.out:incoming.get(node))||[])pending.add(next)
+ pending.delete(root)
+ const order=[]
+ const tie='cap79 cap79b str78 sp78 duck hulk88 hulk89 pun89 cap90 hulk90 ff94 genx fury98 blade98 xm blade2 sm1 dd03 xm2 hulk03 pun04 sm2 blade3 elektra thing ff05 xm3 johnny sm3 ff07 im hulk pun08 origins im2 thor firstclass cap av asm im3 wolverine dark winter asm2 days g ul ff15 ant d1 civil apoc strange logan g2 home rag bp inf d2 wasp v1 miles cm end phoenix far mutants wv fal l1 widow wi shang v2 et hawk no moon mad ms love gr wolf bp2 holiday quant g3 secret gr2 l2 marvels wi2 echo x dp ag wi3 web ba tb heart ff eyes zom wonder ba2 kill noir brand vision doom'.split(' ')
+ const rank=n=>{
+   const index=tie.findIndex(id=>titles[id]===n.title)
+   return (Number(meta.get(n.title)?.year)||9999)*1000+(index<0?999:index)
+ }
+ // Place a later-released prequel immediately before its first dependent title.
+ function visit(node){
+   if(!pending.delete(node))return
+   for(const parent of [...(incoming.get(node)||[])].sort((a,b)=>rank(a)-rank(b)))visit(parent)
+   order.push(node)
+ }
+ for(const node of [...pending].sort((a,b)=>rank(a)-rank(b)))visit(node)
+ return order
+}
+function render(){
+ const {queue,edges,colors,width,height}=layout([...stories,...extra])
+ w=width;h=height;$('section').hidden=!!queue.length
+ world.innerHTML='<svg width="1" height="1"></svg>';$('aside').replaceChildren();$('#future').replaceChildren()
+
+ const active=edges
+ let selected=null,group=null
+ function pin(node){
+   selected=node
+   group=null
+   series.value=''
+   for(const forward of [false,true]){
+   const panel=$(forward?'#future':'aside')
+   panel.replaceChildren()
+   if(node){
+     const order=watchOrder(node,edges,forward)
+     const primary=new Set([node]),reasons=new Map()
+     const from=forward?'a':'b',to=forward?'b':'a'
+     for(const current of primary)for(const edge of edges){
+       if(edge[from]!==current)continue
+       if(edge.context)reasons.set(edge[to],edge.context)
+       else primary.add(edge[to])
+     }
+     const heading=document.createElement('div')
+     heading.className='heading'
+     const count=document.createElement('small')
+     count.textContent=forward?'Devam eden hikâyeler · '+order.length+' yapım':'İzleme sırası · '+order.length+' önceki yapım'
+     const close=document.createElement('button')
+     close.textContent='×'
+     close.setAttribute('aria-label','Seçimi kaldır')
+     close.onclick=()=>pin(null)
+     heading.append(count,node.title,close)
+     const list=document.createElement('ol')
+     for(const item of order){
+       const entry=document.createElement('li')
+       const label=document.createElement('span')
+       label.textContent=item.title
+       const year=document.createElement('time')
+       year.textContent=meta.get(item.title)?.year||''
+       const button=document.createElement('button')
+       button.type='button'
+       const thumb=document.createElement('span')
+       thumb.className='mini'
+       thumb.textContent=item.title[0]
+       if(Object.hasOwn(posters,item.title)){
+         const img=new Image()
+         img.alt=''
+         img.onerror=()=>thumb.replaceChildren(item.title[0])
+         img.src=posters[item.title]
+         thumb.replaceChildren(img)
+       }
+       label.append(year)
+       if(!primary.has(item)){
+         const hint=document.createElement('small')
+         hint.textContent='İsteğe bağlı · '+(reasons.get(item)||'Arka plan')
+         label.append(hint)
+       }
+       button.append(thumb,label)
+       button.onclick=()=>go(item.title)
+       entry.append(button)
+       list.append(entry)
+     }
+     panel.append(heading,list)
+     if(!order.length){
+       const note=document.createElement('p')
+       note.textContent=forward?'Ağaçta bu yapımın devamı yok.':'Bu yapımla başlayabilirsin.'
+       panel.append(note)
+     }
+     panel.scrollTop=0
+   }
+   }
+   for(const [item,card] of cards)card.setAttribute('aria-pressed',String(item===node))
+   highlight(node)
+ }
+ main.onclick=e=>{if(!e.target.closest('article'))pin(null)}
+ function go(title){
+   const n=queue.find(item=>item.title===title)
+   pin(n)
+   const compact=innerWidth<=800
+   const top=innerWidth<=720?110:82
+   const bottom=compact?innerHeight*.68-120:innerHeight-80
+   z=Math.max(.35,Math.min(1,(bottom-top-16)/276))
+   x=innerWidth/2-n.x*z;y=(top+bottom)/2-(n.y+138)*z
+   move()
+ }
+ const find=$('#find')
+ const results=$('#results')
+ const series=$('#series')
+ series.replaceChildren()
+ for(const name of ['Seriye git',...Object.keys(collections)]){
+   const opt=document.createElement('option')
+   opt.textContent=name
+   opt.value=collections[name]?name:''
+   opt.disabled=!opt.value
+   series.append(opt)
+ }
+ series.value=''
+ series.onchange=()=>{
+   const choice=series.value
+   const ids=collections[choice]
+   if(!ids)return
+   pin(null)
+   const nodes=ids.map(id=>queue.find(n=>n.title===titles[id]))
+   const xs=nodes.map(n=>n.x),ys=nodes.map(n=>n.y)
+   const left=Math.min(...xs)-90,right=Math.max(...xs)+90
+   const top=Math.min(...ys)-20,bottom=Math.max(...ys)+296
+   z=Math.min(1,(innerWidth-36)/(right-left),Math.max(160,innerHeight-205)/(bottom-top))
+   x=(innerWidth-(left+right)*z)/2
+   y=(innerHeight+15-(top+bottom)*z)/2
+   move()
+   series.value=choice;group=new Set(nodes);highlight(null)
+ }
+ function search(){
+   const norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'')
+   results.replaceChildren()
+   for(const n of queue.filter(n=>norm(n.title).includes(norm(find.value))||norm(meta.get(n.title)?.kind??"").includes(norm(find.value))).sort((a,b)=>a.title.localeCompare(b.title))){
+     const btn=document.createElement('button')
+     btn.textContent=n.title+' · '+(meta.get(n.title)?.kind??'Özel')
+     btn.onclick=()=>{find.value='';results.hidden=true;go(n.title)}
+     results.append(btn)
+   }
+   if(!results.childElementCount)results.textContent='Eşleşme bulunamadı'
+   results.hidden=false
+ }
+ find.oninput=find.onfocus=search
+ find.onkeydown=e=>{if(e.key==='Enter')results.querySelector('button')?.click();if(e.key==='Escape')results.hidden=true}
+ document.onpointerdown=e=>{if(!e.target.closest('#finder'))results.hidden=true}
+ document.onkeydown=e=>{if(e.key==='Escape')pin(null)}
+ find.placeholder=queue.length+' kartta film veya dizi ara';const center=queue.find(n=>n.title===endgame)
+ $('#center').onclick=()=>{
+ pin(null)
+
+ const children=center.out.filter(n=>n.level===center.level+1)
+ const xs=[center,...children].map(n=>n.x)
+ const left=Math.min(...xs)-100,right=Math.max(...xs)+100
+ z=Math.max(.10,Math.min(1,(innerWidth-32)/(right-left),(innerHeight-180)/706))
+ x=innerWidth/2-(left+right)*z/2;y=innerHeight/2-(center.y-77)*z;move()
+ }
+
+ // Traverse each direction separately so a shared film doesn't light up sibling branches.
+ const caption=$('#caption')
+ caption.hidden=true
+ const cards=new Map()
+ const lines=new Map()
+ $('#key').hidden=true
+ function highlight(root){
+   const lit=new Set([root]),links=new Map()
+   if(root)for(const from of ['a','b']){
+     const to=from==='a'?'b':'a'
+     const visited=new Set([root])
+     for(const node of visited)for(const edge of active){
+       if(edge[from]!==node)continue
+       visited.add(edge[to])
+       lit.add(edge[to])
+       links.set(edge,from==='b'?'var(--past)':'var(--next)')
+     }
+   }
+   $('#key').hidden=!selected||!links.size
+   for(const [node,card] of cards){
+     const dim=root?!lit.has(node):group&&!group.has(node)
+     card.style.opacity=dim?'.18':'1'
+     card.style.filter=dim?'grayscale(.8)':root?'brightness(1.13)':'none'
+   }
+   for(const [edge,{path,border}] of lines){
+     const bright=root?links.has(edge):group&&group.has(edge.a)&&group.has(edge.b)
+     const color=selected&&bright?links.get(edge):edge.color
+     path.style.stroke=color
+     border.style.opacity=path.style.opacity=(root||group)&&!bright?'.09':'1'
+     path.style.strokeWidth=bright?'var(--lit)':'var(--line)'
+     path.style.filter=bright?'drop-shadow(0 0 4px '+color+')':'none'
+   }
+ }
+
+ for(const edge of routes(active)){
+   const path=document.createElementNS('http://www.w3.org/2000/svg','path')
+   path.setAttribute('d',connector(edge))
+   path.setAttribute('stroke',edge.color)
+   if(edge.context)path.setAttribute('stroke-dasharray','12 8')
+   path.setAttribute('stroke-width',4);path.style.strokeWidth='var(--line)'
+   path.setAttribute('fill','none')
+   const border=document.createElementNS('http://www.w3.org/2000/svg','path')
+   border.setAttribute('d',connector(edge))
+   border.setAttribute('stroke','#090b10')
+   border.setAttribute('stroke-width',11);border.style.strokeWidth='var(--border)'
+   border.setAttribute('fill','none')
+   world.firstChild.append(border)
+   world.firstChild.append(path)
+   lines.set(edge,{path,border})
+ }
+
+ for(const n of queue){
+
+ const card=document.createElement('article');card.style.cssText=`left:${n.x-70}px;top:${n.y}px;--color:${n.names.size>1?'white':n.color}`
+ cards.set(n,card)
+ card.onpointerenter=e=>{if(!selected&&e.pointerType!=='touch'&&!e.buttons)highlight(n)}
+ card.onpointermove=e=>{
+   if(z>=.7||e.buttons||e.pointerType==='touch'){caption.hidden=true;return}
+   const year=meta.get(n.title)?.year
+   caption.textContent=n.title+(year&&year!=='-'?' · '+year:'')
+   caption.hidden=false
+   caption.style.left=Math.max(6,Math.min(innerWidth-caption.offsetWidth-8,e.clientX+18))+'px'
+   caption.style.top=(e.clientY>innerHeight-96?e.clientY-caption.offsetHeight-14:e.clientY+18)+'px'
+ }
+ card.onpointerleave=card.onpointercancel=()=>{caption.hidden=true;highlight(selected)}
+ card.onfocus=()=>{if(!selected&&card.matches(':focus-visible'))highlight(n)}
+ card.onblur=()=>highlight(selected)
+  card.style.cursor='pointer'
+ card.tabIndex=0
+ card.setAttribute('role','button')
+ card.setAttribute('aria-pressed','false');card.onclick=()=>pin(n)
+ card.onkeydown=e=>{if(e.key==='Enter')card.click()}
+ const tile=document.createElement('div');tile.className='placeholder';tile.textContent=n.title[0]
+ const label=document.createElement('span');label.textContent=card.title=n.title;card.setAttribute('aria-label',n.title)
+  card.append(tile,label)
+ const info=meta.get(n.title)
+ if(info){
+ const tag=document.createElement('em')
+ tag.textContent=(info.year==='-'?'':info.year+' · ')+info.kind
+ card.append(tag)
+ }
+ if(cameos.has(n.title)){
+ const badge=document.createElement('small')
+ badge.textContent=cameos.get(n.title)
+ badge.style.cssText='position:absolute;top:182px;left:0;width:100%;background:#0c1a0eee;color:#aafa94;font:600 11px/24px system-ui'
+ if(n.title==='Doctor Strange')badge.style.cssText+=';background:#091c32ee;color:#9cd6ff'
+ if(badge.textContent.startsWith('Clint'))badge.style.cssText+=';background:#052725ee;color:#78ffeb'
+ if(badge.textContent.startsWith('Steve'))badge.style.cssText+=';background:#291e08f5;color:#ffda81;top:206px;transform:translateY(-100%);line-height:16px;padding:3px'
+ if(n.title==='Venom: Let There Be Carnage')badge.style.cssText+=';background:#171421ee;top:206px;transform:translateY(-100%);line-height:15px;color:white'
+ if(badge.textContent.startsWith('Loki'))badge.style.cssText+=';background:#301708f5;color:#ffb779;top:206px;transform:translateY(-100%);line-height:16px;padding:3px'
+ if(meta.get(n.title)?.kind.match(/Fox|Prime Video/))badge.style.cssText+=';background:#11182df5;color:#bfd4ff;font-size:10px'
+ card.append(badge)
+ }
+
+ world.append(card)
+ if(Object.hasOwn(posters,n.title)){const img=new Image;img.alt=n.title;img.onload=()=>tile.replaceWith(img);img.src=posters[n.title]}
+ }}
+function move(){
+ $('#caption').hidden=true
+ if(z<.28)world.setAttribute('data-small','')
+ else world.removeAttribute?.('data-small')
+ const stroke=Math.min(16,Math.max(4,1.28/z))
+ world.style.setProperty('--line',stroke)
+ world.style.setProperty('--lit',stroke*1.5)
+ world.style.setProperty('--border',stroke*1.95)
+ world.style.transform=`translate(${x}px,${y}px) scale(${z})`;main.style.backgroundPosition=`${x}px ${y}px,center`}
+function fit(){
+ const top=innerWidth<=720?119:92,bottom=innerHeight-84
+ z=Math.min(1,(innerWidth-30)/w,Math.max(60,bottom-top)/h)
+ x=(innerWidth-w*z)/2;y=(top+bottom-h*z)/2;move()
+}
+function zoom(k,u=innerWidth/2,v=innerHeight/2){const next=Math.min(3,Math.max(.01,z*k));x=u-(u-x)*next/z;y=v-(v-y)*next/z;z=next;move()}
+main.onwheel=e=>{e.preventDefault();if(!e.shiftKey)zoom(Math.exp(-e.deltaY*.001),e.clientX,e.clientY);else{y-=e.deltaY;x-=e.deltaX;move()}}
+let press,dragOrigin
+main.onpointerdown=e=>{press=[e.clientX,e.clientY];dragOrigin=[x,y];e.target.setPointerCapture(e.pointerId)}
+main.addEventListener('click',e=>{if(e.detail&&press&&Math.hypot(e.clientX-press[0],e.clientY-press[1])>5)e.stopPropagation()},true)
+main.onpointermove=e=>{if(e.target.hasPointerCapture(e.pointerId)&&Math.hypot(e.clientX-press[0],e.clientY-press[1])>5){x=dragOrigin[0]+e.clientX-press[0];y=dragOrigin[1]+e.clientY-press[1];move()}}
+main.ondragstart=()=>false
+const [minus,reset,plus]=$('nav').children
+minus.onclick=()=>zoom(.8);reset.onclick=()=>{render();fit()};let vw=innerWidth,vh=innerHeight;onresize=()=>{if(z<.15){vw=innerWidth;vh=innerHeight;fit();return}x+=(innerWidth-vw)/2;y+=(innerHeight-vh)/2;vw=innerWidth;vh=innerHeight;move()};plus.onclick=()=>zoom(1.25)
+$('#open').onclick=()=>dialog.showModal();$('dialog button').onclick=()=>dialog.close()
+$('form').onsubmit=e=>{
+ e.preventDefault()
+ const [name,line]=Array.from(document.querySelectorAll('input'),i=>i.value.trim())
+ const titles=line.split(/->|→/).map(t=>t.trim())
+ if(!name||titles.some(t=>!t))return $('#error').textContent='Eksik alanları doldur.'
+ const next=[...extra,[name,titles]]
+ try{layout([...stories,...next]);localStorage.marvelTree=JSON.stringify(next)}catch(err){$('#error').textContent=err.message;return}
+ extra=next;render();fit();dialog.close();e.target.reset();$('#error').textContent=''
+}
+render();fit()
+
+</script>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
