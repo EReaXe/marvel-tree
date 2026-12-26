@@ -2,7 +2,7 @@
 <html lang="tr">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Marvel Tree</title>
+<title>Marvel Tree · Ultimate</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#090b10;color:#f5f6fa;font:15px system-ui;overflow:hidden}
 main{position:fixed;inset:0;touch-action:none;cursor:grab;background:radial-gradient(circle,#ffffff13 1px,transparent 1px) 0 0/26px 26px,radial-gradient(ellipse at 50% 75%,#191926,transparent 70%)}
@@ -54,6 +54,7 @@ aside li img,aside .mini{width:36px;height:54px;object-fit:cover;border:0;border
 aside .mini{display:grid;place-items:center;background:#333948}
 aside time{display:block;margin-top:3px;color:#a4aabc;font-size:11px}
 aside p{margin:12px 15px}
+aside .related{color:var(--past);line-height:1.45;padding:12px 15px;border-bottom:1px solid #313744}
 @media(max-width:720px){aside:not(:empty){top:auto;left:10px;bottom:122px;width:min(310px,90vw);max-height:31vh}}
 #future:not(:empty){left:auto;right:18px;--past:var(--next)}
 aside:not(:empty){width:min(296px,26vw);overscroll-behavior:contain}
@@ -72,20 +73,40 @@ article[title="Spider-Ham: Caught in a Ham"] img{object-fit:contain}aside li sma
 #world[data-small] article em,#world[data-small] article small{visibility:hidden}
 #world[data-small] article span{display:none}
 #world[data-small] article img{height:276px;margin:0;object-fit:contain;background:#12151b}
+
+header small{position:absolute;left:0;top:100%;white-space:nowrap;color:#aab3c8;font:500 11px/22px system-ui;letter-spacing:.15px}
+#finder{z-index:5}
+aside .watch{color:#bdeadd;background:#16362f;display:flex;width:calc(100% - 24px);margin:10px 12px;align-items:center;justify-content:center;font-weight:650}
+aside .watch:hover{background:#225548}
+aside .watch[aria-pressed=true]{background:#1e4840;color:#71ffda}
+article[data-seen=true]::after{content:'✓';position:absolute;top:-10px;right:-9px;background:#42e9b6;color:#071914;border-radius:50%;font:bold 18px/28px system-ui;width:28px;box-shadow:0 0 0 3px #111}
+aside .details{font-size:12px;color:#bbc6dc;padding:10px 15px 0}
+aside a{color:#99c4ff}
+aside .related{color:#d7def1;font-size:12px}
+aside .related strong{display:block;color:#fff;margin-top:3px}
+aside .related:hover{background:#212c41}
+aside .relatedTitle{color:#a2aec5;font-size:11px;margin:14px 15px 0}
+aside .heading{z-index:1}
+aside li time{color:#b1c3d5}
+#results button{font-size:13px;line-height:1.5}
+#results{max-height:55vh}
+@media(max-width:800px){header small{font-size:10px;line-height:16px}aside .watch{margin:6px;width:calc(100% - 12px)}aside .related{padding:8px}}
 </style>
 <div id="caption" hidden></div>
 <main><div id="world"></div></main>
-<header><b>MARVEL</b> TREE</header>
+<header><b>MARVEL</b> TREE<small id="stats"></small></header>
 <aside aria-label="İzleme sırası"></aside><aside id="future" aria-label="Devam eden hikâyeler"></aside><div id="finder"><input id="find" type="search" placeholder="Film veya dizi ara" aria-label="Yapım ara" autocomplete="off"><div id="results" hidden></div></div>
 <section><svg style="position:static" width="124" height="110" fill="none" stroke-width="3"><path stroke="#ff475d" d="M14 94V79Q14 66 38 66T62 49V12"/><path stroke="#52c5ff" d="M110 94V79Q110 66 86 66T62 49"/><path stroke="#ffc35a" d="M62 94V49"/><g fill="#fff"><circle cx="62" cy="12" r="6"/><circle cx="62" cy="49" r="5"/><circle cx="14" cy="94" r="5"/><circle cx="62" cy="94" r="5"/><circle cx="110" cy="94" r="5"/></g></svg>
 <h1>İlk hikâyeyi ekle</h1><p>Filmleri ve dizileri → ile sırala.<br>Ortak yapımlar aynı posterde birleşir.</p></section>
 <button id="open" class="add">+ Zincir ekle</button>
 <nav><button title="Uzaklaştır">−</button><button title="Ağacı sığdır">⛶</button><button title="Yakınlaştır">+</button><button id="center" style="font-size:14px">Endgame</button><select id="series" aria-label="Seriye git"></select></nav>
 <dialog><form><h2>Yeni hikâye zinciri</h2><input required placeholder="Hikâye kolu" aria-label="Hikâye adı"><input required placeholder="Film → Dizi → Film" aria-label="Zincir"><p>Aynı adlı farklı yapımlar için yılı da yaz. Bu ekleme yalnızca bu tarayıcıda saklanır.</p><div id="error"></div><button type="button">Vazgeç</button> <button class="add">Ekle</button></form></dialog>
-<div id="key" hidden><span>↓ Önceki yapımlar</span><span>↑ Devam eden hikâyeler</span><small>┄┄ Karakter bağlantısı · İsteğe bağlı</small></div>
+<div id="key" hidden><span>↓ Önceki yapımlar</span><span>↑ Devam eden hikâyeler</span><small>İsteğe bağlı bağlantılar listede belirtilir</small></div>
 <script src="stories.js"></script>
 <script>
 const $=s=>document.querySelector(s),world=$('#world'),main=$('main'),dialog=$('dialog')
+let seen=new Set()
+try{seen=new Set(JSON.parse(localStorage.getItem('marvelTree.seen')||'[]'))}catch{}
 let extra=[],x=0,y=0,z=1,w=0,h=0
 try{extra=JSON.parse(localStorage.marvelTree||'[]')}catch{}
 function layout(chains){
@@ -121,7 +142,7 @@ function layout(chains){
    const {a,b}=edge
    edge.points=[a]
    for(let i=a.level+1;i<b.level;i++){
-     const p={key:a.key+'>'+b.key,level:i,half:30,adj:[]}
+     const p={key:a.key+'>'+b.key,level:i,half:48,adj:[]}
      row(i).push(p)
      edge.points.push(p)
    }
@@ -132,10 +153,10 @@ function layout(chains){
    }
  }
  // Keep independent series in fixed columns outside the central story.
- const sideColumns=[...wings.map((keys,side)=>{
+ const sideColumns=wings.map((keys,side)=>{
    const cols=[...new Set(keys.map(k=>meta.get(titles[k]).col))].sort((a,b)=>a-b)
-   return new Map(keys.map(k=>[k,(side?1:-1)*(2980+250*(side?cols.indexOf(meta.get(titles[k]).col):cols.length-1-cols.indexOf(meta.get(titles[k]).col)))]))
- })]
+   return new Map(keys.map(k=>[k,(side?1:-1)*(4150+275*(side?cols.indexOf(meta.get(titles[k]).col):cols.length-1-cols.indexOf(meta.get(titles[k]).col)))]))
+ })
  const bands=rows.map((r,i)=>{
    const keys=levels[i]||[]
    const band=[]
@@ -171,31 +192,32 @@ function layout(chains){
  }
  const all=rows.flat(),pad=150
  const min=Math.min(...all.map(n=>n.x))-pad
- for(const n of all){n.x=Math.round(n.x-min);n.y=(rows.length-1-n.level)*430}
+ for(const n of all){n.x=Math.round(n.x-min);n.y=(rows.length-1-n.level)*636}
  const width=Math.max(...all.map(n=>n.x))+pad
- return {queue,edges,colors,width,height:(rows.length-1)*430+276}
+ return {queue,edges,colors,width,height:(rows.length-1)*636+276}
 }
 
 // A shared vertical easing curve preserves endpoint order throughout each gap.
 function routes(edges){
  for(const edge of edges)for(const side of ['a','b']){
    const point=e=>side==='a'?e.points[1]:e.points.at(-2)
-   const group=edges.filter(e=>e[side]===edge[side]).sort((p,q)=>point(p).x-point(q).x)
+   const anchor=e=>side==='a'?e.points[0]:e.points.at(-1)
+   const group=edges.filter(e=>anchor(e)===anchor(edge)).sort((p,q)=>point(p).x-point(q).x)
    const step=Math.min(20,122/Math.max(1,group.length-1))
-   edge[side+'X']=edge[side].x+(group.indexOf(edge)-(group.length-1)/2)*step
+   edge[side+'X']=anchor(edge).x+(group.indexOf(edge)-(group.length-1)/2)*step
  }
  for(const e of edges)e.steps=e.points.slice(1).map((p,i)=>({
-   y:e.points[i].y,from:i===0?e.aX:e.points[i].x,to:p===e.b?e.bX:p.x
+   y:e.points[i].y,from:i===0?e.aX:e.points[i].x,to:i===e.points.length-2?e.bX:p.x
  }))
- return edges
-}
-function connector(edge){
- let d='M'+edge.aX+' '+edge.a.y
- for(const {from,to,y} of edge.steps){
-   d+=' C'+from+' '+(y-86)+' '+to+' '+(y-68)+' '+to+' '+(y-154)
-   if(y-430!==edge.b.y)d+=' V'+(y-430)
+ // Identical vertical controls preserve left-to-right order in every gap.
+ for(const e of edges){
+   e.d='M'+e.aX+' '+e.a.y
+   for(const {from,to,y} of e.steps){
+     e.d+=' C'+from+' '+(y-155)+' '+to+' '+(y-205)+' '+to+' '+(y-360)
+     if(y-636!==e.b.y)e.d+=' V'+(y-636)
+   }
  }
- return d
+ return edges
 }
 
 function watchOrder(root,edges,forward=false){
@@ -228,6 +250,11 @@ function render(){
  world.innerHTML='<svg width="1" height="1"></svg>';$('aside').replaceChildren();$('#future').replaceChildren()
 
  const active=edges
+ function updateStats(){
+   const done=queue.filter(n=>seen.has(n.key)).length
+   $('#stats').textContent=queue.length+' yapım · '+edges.length+' bağ · '+done+' izlendi'
+   for(const [n,card] of cards)card.setAttribute('data-seen',String(seen.has(n.key)))
+ }
  let selected=null,group=null
  function pin(node){
    selected=node
@@ -260,7 +287,7 @@ function render(){
        const label=document.createElement('span')
        label.textContent=item.title
        const year=document.createElement('time')
-       year.textContent=meta.get(item.title)?.year||''
+       year.textContent=(meta.get(item.title)?.year||'')+(seen.has(item.key)?'  ·  ✓ İzlendi':'')
        const button=document.createElement('button')
        button.type='button'
        const thumb=document.createElement('span')
@@ -284,11 +311,69 @@ function render(){
        entry.append(button)
        list.append(entry)
      }
-     panel.append(heading,list)
+     panel.append(heading)
+     if(!forward){
+       const info=meta.get(node.title)
+       const details=document.createElement('div')
+       details.className='details'
+       details.textContent=info?[info.year,info.kind].filter(v=>v&&v!=='-').join(' · '):'Özel yapım'
+       if(info?.source){
+         const source=document.createElement('a')
+         source.href=info.source
+         source.target='_blank'
+         source.rel='noopener noreferrer'
+         source.textContent='TMDB ↗'
+         details.append(' · ',source)
+       }
+       const toggle=document.createElement('button')
+       toggle.className='watch'
+       toggle.setAttribute('aria-pressed',String(seen.has(node.key)))
+       toggle.textContent=seen.has(node.key)?'✓ İzledim · Geri al':'İzledim olarak işaretle'
+       toggle.onclick=()=>{
+         seen.has(node.key)?seen.delete(node.key):seen.add(node.key)
+         let saved=true
+         try{localStorage.setItem('marvelTree.seen',JSON.stringify([...seen]))}catch{saved=false}
+         updateStats()
+         pin(node)
+         if(!saved)panel.append('İlerleme yalnızca bu oturumda saklandı.')
+       }
+       panel.append(details,toggle)
+     }
+     if(!forward&&storyNotes[node.key]){
+       const note=document.createElement('p')
+       note.textContent=storyNotes[node.key]
+       panel.append(note)
+     }
+     panel.append(list)
+     if(!forward&&node.title===titles.noir){
+       const note=document.createElement('p')
+       note.textContent='Nicolas Cage, animasyonlarda Spider-Man Noir’ı seslendiriyor. Dizide farklı bir evrendeki Ben Reilly’yi oynuyor. Spider-Verse filmlerini önceden izlemek gerekmiyor.'
+       panel.append(note)
+     }
      if(!order.length){
        const note=document.createElement('p')
        note.textContent=forward?'Ağaçta bu yapımın devamı yok.':'Bu yapımla başlayabilirsin.'
        panel.append(note)
+     }
+     if(forward){
+       const related=relatedStories.filter(([a,b])=>node.key===a||node.key===b)
+       if(related.length){
+         const label=document.createElement('div')
+         label.className='relatedTitle'
+         label.textContent='İLGİLİ YAPIMLAR · İZLEME SIRASI DIŞINDA'
+         panel.append(label)
+         for(const [a,b,why] of related){
+           const target=titles[node.key===a?b:a]
+           const button=document.createElement('button')
+           button.className='related'
+           button.textContent=why
+           const title=document.createElement('strong')
+           title.textContent=target+' ↗'
+           button.append(title)
+           button.onclick=()=>go(target)
+           panel.append(button)
+         }
+       }
      }
      panel.scrollTop=0
    }
@@ -325,7 +410,8 @@ function render(){
    if(!ids)return
    pin(null)
    const nodes=ids.map(id=>queue.find(n=>n.title===titles[id]))
-   const xs=nodes.map(n=>n.x),ys=nodes.map(n=>n.y)
+   const positions=[...nodes,...active.filter(e=>nodes.includes(e.a)&&nodes.includes(e.b)).flatMap(e=>e.points)]
+   const xs=positions.map(n=>n.x),ys=positions.map(n=>n.y)
    const left=Math.min(...xs)-90,right=Math.max(...xs)+90
    const top=Math.min(...ys)-20,bottom=Math.max(...ys)+296
    z=Math.min(1,(innerWidth-36)/(right-left),Math.max(160,innerHeight-205)/(bottom-top))
@@ -334,12 +420,20 @@ function render(){
    move()
    series.value=choice;group=new Set(nodes);highlight(null)
  }
+ const norm=s=>s.toLowerCase().replaceAll('ı','i').normalize('NFD').replace(/[^a-z0-9]/g,'')
+ const searchable=new Map(queue.map(n=>{
+   const info=meta.get(n.title)
+   const groups=Object.keys(collections).filter(k=>collections[k].includes(n.key))
+   return [n,norm([n.title,info?.kind,info?.year,...groups].join(' '))]
+ }))
  function search(){
-   const norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'')
+   const terms=find.value.trim().split(/\s+/).map(norm)
    results.replaceChildren()
-   for(const n of queue.filter(n=>norm(n.title).includes(norm(find.value))||norm(meta.get(n.title)?.kind??"").includes(norm(find.value))).sort((a,b)=>a.title.localeCompare(b.title))){
+   const query=norm(find.value)
+   const score=n=>norm(n.title)===query?0:norm(n.title).includes(query)?1:2
+   for(const n of queue.filter(n=>terms.every(k=>searchable.get(n).includes(k))).sort((a,b)=>score(a)-score(b)||a.title.localeCompare(b.title))){
      const btn=document.createElement('button')
-     btn.textContent=n.title+' · '+(meta.get(n.title)?.kind??'Özel')
+     btn.textContent=n.title+' · '+[meta.get(n.title)?.year,meta.get(n.title)?.kind??'Özel',seen.has(n.key)?'✓ İzlendi':''].filter(Boolean).join(' · ')
      btn.onclick=()=>{find.value='';results.hidden=true;go(n.title)}
      results.append(btn)
    }
@@ -350,21 +444,21 @@ function render(){
  find.onkeydown=e=>{if(e.key==='Enter')results.querySelector('button')?.click();if(e.key==='Escape')results.hidden=true}
  document.onpointerdown=e=>{if(!e.target.closest('#finder'))results.hidden=true}
  document.onkeydown=e=>{if(e.key==='Escape')pin(null)}
- find.placeholder=queue.length+' kartta film veya dizi ara';const center=queue.find(n=>n.title===endgame)
+ find.placeholder='Yapım, seri veya yıl ara';const center=queue.find(n=>n.title===endgame)
  $('#center').onclick=()=>{
  pin(null)
 
  const children=center.out.filter(n=>n.level===center.level+1)
  const xs=[center,...children].map(n=>n.x)
  const left=Math.min(...xs)-100,right=Math.max(...xs)+100
- z=Math.max(.10,Math.min(1,(innerWidth-32)/(right-left),(innerHeight-180)/706))
- x=innerWidth/2-(left+right)*z/2;y=innerHeight/2-(center.y-77)*z;move()
+ z=Math.max(.10,Math.min(1,(innerWidth-32)/(right-left),(innerHeight-180)/912))
+ x=innerWidth/2-(left+right)*z/2;y=innerHeight/2-(center.y-180)*z;move()
  }
 
  // Traverse each direction separately so a shared film doesn't light up sibling branches.
  const caption=$('#caption')
  caption.hidden=true
- const cards=new Map()
+ const cards=[]
  const lines=new Map()
  $('#key').hidden=true
  function highlight(root){
@@ -385,37 +479,29 @@ function render(){
      card.style.opacity=dim?'.18':'1'
      card.style.filter=dim?'grayscale(.8)':root?'brightness(1.13)':'none'
    }
-   for(const [edge,{path,border}] of lines){
-     const bright=root?links.has(edge):group&&group.has(edge.a)&&group.has(edge.b)
-     const color=selected&&bright?links.get(edge):edge.color
+   for(const [track,path] of lines){
+     const bright=root?links.has(track):group&&group.has(track.a)&&group.has(track.b)
+     const color=selected&&bright?links.get(track):track.color
      path.style.stroke=color
-     border.style.opacity=path.style.opacity=(root||group)&&!bright?'.09':'1'
+     path.style.opacity=(root||group)&&!bright?'.09':'1'
      path.style.strokeWidth=bright?'var(--lit)':'var(--line)'
      path.style.filter=bright?'drop-shadow(0 0 4px '+color+')':'none'
    }
  }
 
- for(const edge of routes(active)){
+ for(const track of routes(active)){
    const path=document.createElementNS('http://www.w3.org/2000/svg','path')
-   path.setAttribute('d',connector(edge))
-   path.setAttribute('stroke',edge.color)
-   if(edge.context)path.setAttribute('stroke-dasharray','12 8')
-   path.setAttribute('stroke-width',4);path.style.strokeWidth='var(--line)'
+   path.setAttribute('d',track.d)
+   path.setAttribute('stroke-linecap','round')
+   path.setAttribute('stroke-width',4)
    path.setAttribute('fill','none')
-   const border=document.createElementNS('http://www.w3.org/2000/svg','path')
-   border.setAttribute('d',connector(edge))
-   border.setAttribute('stroke','#090b10')
-   border.setAttribute('stroke-width',11);border.style.strokeWidth='var(--border)'
-   border.setAttribute('fill','none')
-   world.firstChild.append(border)
    world.firstChild.append(path)
-   lines.set(edge,{path,border})
+   lines.set(track,path)
  }
 
  for(const n of queue){
-
  const card=document.createElement('article');card.style.cssText=`left:${n.x-70}px;top:${n.y}px;--color:${n.names.size>1?'white':n.color}`
- cards.set(n,card)
+ cards.push([n,card])
  card.onpointerenter=e=>{if(!selected&&e.pointerType!=='touch'&&!e.buttons)highlight(n)}
  card.onpointermove=e=>{
    if(z>=.7||e.buttons||e.pointerType==='touch'){caption.hidden=true;return}
@@ -457,15 +543,18 @@ function render(){
 
  world.append(card)
  if(Object.hasOwn(posters,n.title)){const img=new Image;img.alt=n.title;img.onload=()=>tile.replaceWith(img);img.src=posters[n.title]}
- }}
+ }
+ updateStats()
+ highlight(null)
+}
 function move(){
  $('#caption').hidden=true
  if(z<.28)world.setAttribute('data-small','')
  else world.removeAttribute?.('data-small')
- const stroke=Math.min(16,Math.max(4,1.28/z))
+ const stroke=Math.min(6,Math.max(3,.8/z))
  world.style.setProperty('--line',stroke)
  world.style.setProperty('--lit',stroke*1.5)
- world.style.setProperty('--border',stroke*1.95)
+
  world.style.transform=`translate(${x}px,${y}px) scale(${z})`;main.style.backgroundPosition=`${x}px ${y}px,center`}
 function fit(){
  const top=innerWidth<=720?119:92,bottom=innerHeight-84

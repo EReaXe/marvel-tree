@@ -8,9 +8,14 @@ for(const n of queue){
  assert(!queue.some(m=>m!==n&&m.y===n.y&&m.x===n.x))
  assert.equal(n.level,meta.get(n.title).row,n.title)
 }
+const positions=queue
+for(const p of positions){
+ assert(Number.isFinite(p.x)&&Number.isFinite(p.y))
+ assert(positions.every(q=>q===p||p.level!==q.level||Math.abs(p.x-q.x)>=160))
+}
 for(const {a,b,points} of edges){
  assert(a.level<b.level)
- for(const p of points.slice(1,-1))assert(queue.every(n=>n.level!==p.level||Math.abs(p.x-n.x)>90),a.title)
+ for(const p of points.slice(1,-1))assert(positions.every(n=>n.level!==p.level||Math.abs(p.x-n.x)>90),a.title)
 }
 console.log(queue.length,edges.length,'cards and links')
 class Element {
@@ -36,29 +41,73 @@ elements['#results'].children[0].click()
 assert.equal(elements['#world'].children.find(c=>c.title==='Agatha All Along').style.opacity,'1')
 elements['#center'].click()
 assert.equal(elements.aside.children.length,0)
-assert.equal(elements['#world'].children.length,catalog.length)
-
-const route=new Function(code.slice(code.indexOf('function routes'),code.indexOf('function render'))+';return routes')()
-const shown=route(edges)
-assert.equal(shown.length,edges.length);const gaps=new Map()
-let crossings=0
-for(const e of shown){
- for(const {from,to,y} of e.steps){
-   const gap=gaps.get(y)||[]
-   for(const [u,v] of gap){
-     assert(Math.abs(from-u)>7&&Math.abs(to-v)>7)
-     if((from-u)*(to-v)<0)crossings++
-   }
-   gaps.set(y,[...gap,[from,to]])
- }
+assert.equal(elements['#world'].children.length,positions.length)
+const routes=new Function(code.slice(code.indexOf('function routes'),code.indexOf('function render'))+';return routes')()
+const tracks=routes(edges)
+assert.equal(edges.length,170)
+for(const pair of ['civil>bp','end>hawk','widow>tb','wv>marvels']){
+ assert(edges.some(e=>e.a.key+'>'+e.b.key===pair),pair)
 }
-console.log({crossings})
+// Both ends of each pruned link must still belong to the same tree.
+const neighbors=new Map(queue.map(n=>[n.key,new Set()]))
+for(const {a,b} of edges){
+ neighbors.get(a.key).add(b.key)
+ neighbors.get(b.key).add(a.key)
+}
+for(const pair of 'bp>inf hawk>doom no>mad l1>dp kill>brand cm>end'.split(' ')){
+ const [a,b]=pair.split('>')
+ assert(!neighbors.get(a).has(b))
+ const seen=new Set([a])
+ for(const key of seen)for(const other of neighbors.get(key))seen.add(other)
+ assert(seen.has(b),pair)
+}
+assert.equal(new Set(elements['#world'].children.map(c=>c.title)).size,220)
+// Read back the SVG commands and check continuity and ordering in each strip.
+const strips=new Map()
+for(const track of tracks){
+ const tokens=track.d.match(/[MCV]|-?[0-9.]+/g)
+ assert.equal(tokens.shift(),'M')
+ let x=+tokens.shift(),y=+tokens.shift()
+ track.start=[x,y]
+ while(tokens.length){
+   const op=tokens.shift()
+   let u=x,v
+   if(op==='C'){
+     assert.equal(+tokens.shift(),x)
+     const y1=+tokens.shift()
+     u=+tokens.shift()
+     const y2=+tokens.shift()
+     assert.equal(+tokens.shift(),u)
+     v=+tokens.shift()
+     assert(y1===y-155&&y2===v+155&&y-v===360)
+   }else{
+     assert.equal(op,'V')
+     v=+tokens.shift()
+   }
+   const row=strips.get(y)||[]
+   for(const [a,b,c] of row){
+     assert.equal(c,v)
+     assert((x-a)*(u-b)>0,'crossing')
+     assert(x!==a||u!==b,'overlap')
+   }
+   row.push([x,u,v])
+   strips.set(y,row)
+   x=u;y=v
+ }
+ track.end=[x,y]
+}
+assert.equal(tracks.length,edges.length)
+for(const edge of edges){
+ assert.deepEqual(edge.start,[edge.aX,edge.a.y])
+ assert.deepEqual(edge.end,[edge.bX,edge.b.y+276])
+}
+console.log('One continuous, separate path per edge')
 for(const n of queue){
  input.value=n.title
  input.oninput()
  const result=elements['#results'].children.find(b=>b.textContent.startsWith(n.title+' · '))
  result.click()
- assert.equal(elements['#world'].firstChild.children.length/2,edges.length,n.title)
+ assert.equal(elements['#world'].firstChild.children.length,tracks.length,n.title)
  const world=elements['#world']
  const card=world.children.find(c=>c.title===n.title)
  const clear=()=>elements.main.onclick({target:{closest:()=>null}})
@@ -74,7 +123,7 @@ for(const n of queue){
  assert(world.children.every(c=>c.style.opacity==='1'))
  elements['#center'].click()
 }
-console.log(shown.length,'visible, all focus views tested')
+console.log(edges.length,'visible, all focus views tested')
 
 const watch=new Function(fs.readFileSync('stories.js','utf8')+code.slice(code.indexOf('function watchOrder'),code.indexOf('function render'))+';return watchOrder')()
 for(const n of queue){
@@ -115,12 +164,33 @@ for(const [id,expected] of Object.entries({days:['origins','xm','xm2','xm3','wol
 }
 assert.equal(new Set(queue.map(n=>n.title)).size,catalog.length)
 
-for(const [id,expected] of Object.entries({blade3:['blade98','blade2'],elektra:['dd03'],pun89:[],pun04:[],pun08:[],hulk03:[],wars:['doom','dp','brand','marvels','blade3','elektra','ff07','hawk','quant','bp2']})){
+for(const [id,expected] of Object.entries({blade3:['blade98','blade2'],elektra:['dd03'],pun89:[],pun04:[],pun08:[],hulk03:[],wars:['doom','dp','brand','marvels','blade3','elektra','ff07','quant','bp2']})){
  const prior=watch(findNode(groups.titles[id]),edges)
  for(const p of expected)assert(prior.includes(findNode(groups.titles[p])),p)
  if(!expected.length)assert.equal(prior.length,0)
  if(id==='wars')for(const p of ['miles','beyond','hulk03','pun04','pun08','pun89'])assert(!prior.includes(findNode(groups.titles[p])))
 }
-assert.equal(edges.filter(e=>e.context).length,8)
+assert.equal(edges.filter(e=>e.context).length,20)
 assert.equal(new Set(catalog.map(c=>c[1]+','+c[2])).size,catalog.length)
 
+
+
+
+const extras=new Function(fs.readFileSync('stories.js','utf8')+';return {relatedStories,crossovers}')()
+for(const ids of Object.values(groups.collections))for(const id of ids)assert(groups.titles[id],id)
+for(const [a,b,label] of [...extras.relatedStories,...extras.crossovers]){
+ assert(groups.titles[a]&&groups.titles[b]&&label)
+}
+for(const pair of ['x92>x','im3>king','king>shang','shortcarter>carter','todo>far','sp67>miles','spect>across','h77>hulk88','whih>civil','assemble>guard']){
+ assert(edges.some(e=>e.a.key+'>'+e.b.key===pair),pair)
+}
+input.value='X-Men 1992'
+input.oninput()
+assert.equal(elements['#results'].children.length,1)
+elements['#results'].children[0].click()
+const watchButton=()=>elements.aside.children.find(n=>n.className==='watch')
+watchButton().click()
+assert(elements['#stats'].textContent.endsWith('1 izlendi'))
+watchButton().click()
+assert(elements['#stats'].textContent.endsWith('0 izlendi'))
+console.log('Collections, optional links, year search and progress verified')
