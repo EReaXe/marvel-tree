@@ -1,12 +1,12 @@
 const fs=require('fs'),assert=require('node:assert/strict')
 const code=fs.readFileSync('index.html','utf8').split('<script>')[1].split('</script>')[0]
 new Function(code)
-const {queue,edges,catalog,posters,meta}=new Function(fs.readFileSync('stories.js','utf8')+code.slice(code.indexOf('function layout'),code.indexOf('function render'))+';return {...layout(stories),catalog,posters,meta}')()
+const {queue,edges,catalog,posters,meta,layout,catalogLayout,stories,newChains,parseChain}=new Function(fs.readFileSync('stories.js','utf8')+code.slice(code.indexOf('function layout'),code.indexOf('function render'))+';return {...catalogLayout(newChains,true),catalog,posters,meta,layout,catalogLayout,stories,newChains,parseChain}')()
 assert.equal(queue.length,catalog.length)
 for(const n of queue){
  assert(fs.existsSync(posters[n.title]))
  assert(!queue.some(m=>m!==n&&m.y===n.y&&m.x===n.x))
- assert.equal(n.level,meta.get(n.title).row,n.title)
+ assert(Number.isInteger(n.level)&&n.level>=0,n.title)
 }
 const positions=queue
 for(const p of positions){
@@ -44,7 +44,11 @@ assert.equal(elements.aside.children.length,0)
 assert.equal(elements['#world'].children.length,positions.length)
 const routes=new Function(code.slice(code.indexOf('function routes'),code.indexOf('function render'))+';return routes')()
 const tracks=routes(edges)
-assert.equal(edges.length,170)
+const expectedLinks=new Set()
+for(const [,chain] of [...stories,...newChains.map(parseChain)])
+ for(let i=1;i<chain.length;i++)expectedLinks.add(chain[i-1]+'→'+chain[i])
+assert.deepEqual(new Set(edges.map(e=>e.a.title+'→'+e.b.title)),expectedLinks)
+assert.equal(edges.length,expectedLinks.size)
 for(const pair of ['civil>bp','end>hawk','widow>tb','wv>marvels']){
  assert(edges.some(e=>e.a.key+'>'+e.b.key===pair),pair)
 }
@@ -56,12 +60,12 @@ for(const {a,b} of edges){
 }
 for(const pair of 'bp>inf hawk>doom no>mad l1>dp kill>brand cm>end'.split(' ')){
  const [a,b]=pair.split('>')
- assert(!neighbors.get(a).has(b))
+ if(!newChains.length)assert(!neighbors.get(a).has(b))
  const seen=new Set([a])
  for(const key of seen)for(const other of neighbors.get(key))seen.add(other)
  assert(seen.has(b),pair)
 }
-assert.equal(new Set(elements['#world'].children.map(c=>c.title)).size,220)
+assert.equal(new Set(elements['#world'].children.map(c=>c.title)).size,catalog.length)
 // Read back the SVG commands and check continuity and ordering in each strip.
 const strips=new Map()
 for(const track of tracks){
@@ -194,3 +198,65 @@ assert(elements['#stats'].textContent.endsWith('1 izlendi'))
 watchButton().click()
 assert(elements['#stats'].textContent.endsWith('0 izlendi'))
 console.log('Collections, optional links, year search and progress verified')
+
+const html=fs.readFileSync('index.html','utf8')
+assert(!/Zincir ekle|<dialog|localStorage\.marvelTree/.test(html))
+const demo=['Trevor shang wonder','Animasyon sp94 unlim','SHIELD shield inh']
+const changed=catalogLayout(demo,true)
+const baseline=layout(stories)
+assert.equal(changed.queue.length,baseline.queue.length)
+assert.equal(changed.edges.length,baseline.edges.length+3)
+assert.equal(catalogLayout([...demo,...demo],true).edges.length,changed.edges.length)
+assert.deepEqual(catalogLayout(demo,true).edges.map(e=>e.d),changed.edges.map(e=>e.d))
+assert.throws(()=>catalogLayout(['Hata av im'],true),/av im.*döngü/)
+assert.throws(()=>catalogLayout(['Hata xxx av'],true),/xxx/)
+assert.throws(()=>catalogLayout(['Ronin hawk doom'],true),/hawk doom.*Kesişmesiz/)
+const messages=[]
+const log=console.error
+try{
+ console.error=message=>messages.push(message)
+ const safe=catalogLayout([...demo,'Ronin hawk doom'])
+ assert.deepEqual(safe.edges.map(e=>e.d),changed.edges.map(e=>e.d))
+ assert(messages[0].includes('hawk doom'))
+}finally{console.error=log}
+// Reversed endpoint order, shared endpoints and a long link.
+const small=layout([['a',['Root','Left','B','End']],['b',['Root','Right','A','End']],['c',['Left','A']],['d',['Root','End']]])
+assert.equal(small.queue.length,6)
+assert.equal(small.edges.length,8)
+const impossible=['A','B','C'].flatMap(a=>['D','E','F'].map(b=>['test',[a,b]]))
+assert.throws(()=>layout(impossible),/Kesişmesiz/)
+console.log('Automatic ordering, deduplication, conflicts and recovery verified')
+const square=layout(['A','B'].flatMap(a=>['C','D'].map(b=>['test',[a,b]])))
+assert.equal(square.edges.length,4)
+assert(square.height>912)
+
+// Simulate two contacts, a pinch back, then lifting one finger mid-pan.
+{
+ let clickGuard
+ const surface={addEventListener(name,fn){if(name==='click')clickGuard=fn},setPointerCapture(){}}
+ const position=new Function('main','let x=0,y=0,z=1;function move(){};'+
+   code.slice(code.indexOf('function zoom('),code.indexOf('main.ondragstart'))+
+   ';return ()=>[x,y,z]')(surface)
+ const touch=(type,id,u,v)=>surface['onpointer'+type]({type:'pointer'+type,pointerId:id,clientX:u,clientY:v,button:0,target:{closest:()=>null}})
+ touch('down',1,100,200)
+ touch('down',2,200,200)
+ touch('move',2,300,200)
+ assert.deepEqual(position(),[-100,-200,2])
+ touch('move',2,200,200)
+ assert.deepEqual(position(),[0,0,1])
+ touch('up',2)
+ touch('move',1,120,230)
+ assert.deepEqual(position(),[20,30,1])
+ touch('up',1)
+ let blocked=false
+ clickGuard({detail:1,preventDefault(){},stopPropagation(){blocked=true}})
+ assert(blocked)
+ touch('down',3,50,50)
+ touch('cancel',3)
+ touch('down',4,60,60)
+ touch('move',4,62,61)
+ touch('up',4)
+ clickGuard({detail:1,stopPropagation(){assert.fail('Tap blocked')}})
+ assert.deepEqual(position(),[20,30,1])
+ console.log('Pinch, pan, cancellation and tap verified')
+}

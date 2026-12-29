@@ -8,12 +8,11 @@
 main{position:fixed;inset:0;touch-action:none;cursor:grab;background:radial-gradient(circle,#ffffff13 1px,transparent 1px) 0 0/26px 26px,radial-gradient(ellipse at 50% 75%,#191926,transparent 70%)}
 main:active{cursor:grabbing}header,nav,aside{position:fixed;display:flex;align-items:center;gap:8px}header{top:24px;left:24px;font:bold 28px Impact,sans-serif;letter-spacing:2px}b{background:#e52032;padding:2px 5px;letter-spacing:-1px}
 nav{bottom:22px;right:22px}button,input{font:inherit;color:inherit;background:#191c25;border:1px solid #ffffff20;border-radius:10px;padding:12px;cursor:pointer}button:hover{background:#303441}nav button{min-width:46px;font-size:20px}
-#world{position:absolute;transform-origin:0 0}svg{position:absolute;overflow:visible;pointer-events:none}
+#world{position:absolute;transform-origin:0 0}#world>svg{position:absolute;overflow:visible;pointer-events:none}
 article{position:absolute;width:140px;text-align:center;font-weight:600;line-height:19px}img,.placeholder{width:140px;height:210px;object-fit:cover;display:grid;place-items:center;border-radius:9px;border:1px solid var(--color);background:linear-gradient(145deg,#292d3b,#101118);font:48px Impact;color:var(--color);margin-bottom:8px;box-shadow:0 12px 25px #0007}
 article span{height:58px;background:#101118;border-radius:0 0 8px 8px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 aside{left:24px;top:90px;flex-direction:column;align-items:start;max-height:38vh;overflow:auto}aside button{border-left:4px solid var(--color);font-size:13px}
-section,dialog{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;width:min(420px,90vw);margin:0;color:inherit}section{pointer-events:none}h1{font-size:26px;margin:14px 0 8px}p{color:#adb1c1;line-height:1.6}dialog{background:#151821;border:1px solid #383c49;border-radius:18px;padding:24px}dialog::backdrop{background:#0009}input{width:100%;margin-bottom:14px;cursor:text}.add{background:#d41d32;font-weight:600}.add:hover{background:#ed3044}#open{position:fixed;right:24px;top:22px}#error{color:#ff8290}
-
+p{color:#adb1c1;line-height:1.6}input{width:100%;cursor:text}
 #finder{position:fixed;left:50%;top:20px;transform:translateX(-50%);width:min(360px,40vw)}
 #find{margin:0;cursor:text}#results,aside:not(:empty){background:#10131bf5;padding:8px;border:1px solid #ffffff26;border-radius:12px;max-height:48vh;overflow:auto;box-shadow:0 10px 24px #0006}
 #results button,aside button{display:block;width:100%;text-align:left;background:transparent;border:0;padding:9px;font-size:13px}
@@ -24,7 +23,7 @@ article[aria-pressed=true],article:focus-visible,#world:not(:has([aria-pressed=t
 @media(prefers-reduced-motion:reduce){#world article,#world path{transition:none}}
 article span{font-size:14px;line-height:18px}
 article em{position:absolute;top:5px;left:5px;max-width:130px;font:600 11px/15px system-ui;padding:3px 6px;background:#070913e8;border-radius:5px}
-@media(max-width:720px){header{font-size:20px;top:14px;left:12px}#open{top:9px;right:12px;padding:8px}#finder{top:56px;width:calc(100vw - 24px)}aside{top:auto;bottom:84px;left:12px;width:calc(100vw - 24px)}aside:not(:empty){max-height:17vh}nav{bottom:12px;right:12px}}
+@media(max-width:720px){header{font-size:20px;top:14px;left:12px}#finder{top:56px;width:calc(100vw - 24px)}aside{top:auto;bottom:84px;left:12px;width:calc(100vw - 24px)}aside:not(:empty){max-height:17vh}nav{bottom:12px;right:12px}}
 
 
 article span{padding:2px 3px}
@@ -91,24 +90,112 @@ aside li time{color:#b1c3d5}
 #results button{font-size:13px;line-height:1.5}
 #results{max-height:55vh}
 @media(max-width:800px){header small{font-size:10px;line-height:16px}aside .watch{margin:6px;width:calc(100% - 12px)}aside .related{padding:8px}}
+
+[hidden]{display:none!important}
+body{background:#060811;color-scheme:dark}
+#sky{position:fixed;inset:0;width:100%;height:100%;background:radial-gradient(ellipse 53% 80% at -6% 34%,#bc233f,transparent 86%),radial-gradient(ellipse 62% 80% at 108% 82%,#2559a8,transparent 84%),linear-gradient(125deg,#231126,#090d1b 49%,#151938)}
+main{background:radial-gradient(ellipse at center,#05061055,transparent 85%)}
+header{inset:0 0 auto;height:80px;justify-content:space-between;padding:0 28px;background:#080a12d9;border-bottom:1px solid #ffffff17;backdrop-filter:blur(22px);z-index:3}
+.brand{display:flex;align-items:center;gap:11px;font:850 24px system-ui;letter-spacing:2px}
+.brand b{display:grid;place-content:center;width:106px;height:38px;background:#ed1429;font:34px/1 Impact,'Arial Narrow',sans-serif;letter-spacing:-1.4px;box-shadow:0 0 30px #f3193226}
+header label,#finder,#full,nav,#key,#caption,aside:not(:empty),#results{border:1px solid #ffffff24;border-radius:14px;background:#101420ed;box-shadow:0 10px 36px #0006,inset 0 1px #ffffff07;backdrop-filter:blur(18px)}
+header label,#finder{display:flex;align-items:center;background:#ffffff0b;height:42px;padding:0 14px;gap:10px;border-radius:11px;box-shadow:none;font:500 14px system-ui;letter-spacing:0}
+header label{position:relative;max-width:23vw}
+header label svg{flex:none}header label svg:last-child{width:15px;color:#c3cadb}
+#series{appearance:none;background:none;border:0;padding:0;min-width:64px;height:40px;text-overflow:ellipsis;text-align:center}
+#series option{background:#161a26}
+header label svg{pointer-events:none}
+#finder{top:19px;width:min(440px,39vw);color:#aeb7ce}
+#find{border:none;background:none;outline:none;padding:0;color:white;height:100%;min-width:0}
+#find::placeholder{color:#a7b0c3}
+#finder:focus-within,header label:hover{border-color:#ffffff63;background:#191e2b}
+kbd{padding:2px 7px;border:1px solid #ffffff2b;border-radius:5px}
+#results{position:absolute;top:50px;left:0;width:100%;color:white}
+#results button{background-position:9px center;background-size:30px 45px;background-repeat:no-repeat;padding-left:50px;min-height:60px}
+nav{left:50%;right:auto;transform:translateX(-50%);bottom:20px;padding:6px;gap:2px;border-radius:17px}
+nav button,#full{display:flex;align-items:center;justify-content:center;width:40px;min-width:40px;height:40px;padding:0}
+nav button{background:none;border:0}
+nav button:hover,#full:hover{background:#ffffff20}
+nav button:nth-child(2){order:3}
+nav button:nth-child(3){order:2}
+#zoom{order:1;text-align:center;font:600 13px system-ui;width:48px;font-variant-numeric:tabular-nums}
+#center{order:4;width:auto;padding:0 14px;gap:8px;font-size:13px;font-weight:650;background:#d91a32;margin-left:5px}
+#center:hover{background:#f22b42}
+#full{position:fixed;right:26px;bottom:26px;border-radius:12px}
+#stats{position:fixed;left:28px;bottom:38px;color:#bdc4d6;font-size:12px;font-weight:500;pointer-events:none;text-shadow:0 1px 5px black}
+#stats:before{content:"";display:inline-block;width:7px;height:7px;margin-right:10px;border-radius:50%;background:#ff344b;box-shadow:0 0 12px #ff344b}
+body:has(#key:not([hidden])) #stats{display:none}
+aside:not(:empty){border-top:2px solid var(--past);scrollbar-width:thin}
+aside .heading{background:linear-gradient(120deg,#222635,#10131e)}
+aside .heading small{letter-spacing:.6px;text-transform:uppercase}
+#caption{width:235px;min-height:132px;background-size:76px 114px;background-repeat:no-repeat;background-position:9px center;padding:18px 12px 16px 98px;display:flex;align-items:center;line-height:1.45}
+article{cursor:pointer}
+article[aria-pressed=true]{box-shadow:0 0 36px #ffffff88}
+@media(max-width:1030px){#key{bottom:84px}#stats{font-size:11px;left:14px}}
+@media(max-width:860px){#stats{display:none}}
+@media(max-width:720px){
+header{height:108px;align-items:start;padding:11px 14px}
+.brand{font-size:18px;gap:7px}.brand b{font-size:27px;width:85px;height:32px}
+header label{height:34px;max-width:43vw;padding:0 9px;gap:6px}
+#series{height:32px;min-width:50px}
+#finder{top:56px;width:calc(100vw - 28px)}kbd{display:none}
+nav{bottom:12px}#full{display:none}#center{padding:0 9px}
+#key{bottom:72px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11px;padding:6px}
+#key small{font-size:10px}
+}
+@media(prefers-reduced-motion:no-preference){
+button{transition:background-color .16s}
+aside:not(:empty),#results{animation:showPanel .18s ease-out}
+@keyframes showPanel{from{opacity:0;transform:translateY(6px)}}
+}
+
+main{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+main img{pointer-events:none}
+@media(max-width:800px),(pointer:coarse){
+ #find{font-size:16px}
+ nav button{min-width:44px;height:44px}
+ #series{height:44px;font-size:16px}
+ header label{height:44px}
+ aside .heading button{width:40px;height:40px;top:0;right:0}
+ aside .heading{padding-right:40px}
+ aside .watch{min-height:44px}
+ #results{max-height:min(45vh,320px);overscroll-behavior:contain}
+}
+@media(max-width:720px){
+ header{padding-top:6px} .brand{height:44px}
+ header label{padding:0 6px;gap:4px}
+ #series{min-width:56px}
+ nav{padding:4px;gap:0;bottom:max(10px,env(safe-area-inset-bottom))}
+ #zoom{width:40px}
+ #center{margin-left:2px}
+ #key{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 60px);padding:6px 9px}
+ #key small{display:none}
+ aside:not(:empty),#future:not(:empty){bottom:calc(max(10px,env(safe-area-inset-bottom)) + 96px);max-height:32dvh}
+ #results button{font-size:14px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ header{height:58px;padding:0 10px;align-items:center}
+ .brand{font-size:16px;gap:5px}.brand b{width:74px;font-size:25px;height:30px}
+ #finder{top:8px;width:40vw;padding:0 8px;gap:4px}
+ kbd,#stats,#key,header label svg{display:none}
+ header label{max-width:22vw}
+ main{inset:58px 0 0}#world{top:-58px}
+ nav{bottom:5px;padding:3px}
+ aside:not(:empty),#future:not(:empty){top:64px;bottom:auto;max-height:calc(100dvh - 128px);width:26vw}
+}
 </style>
 <div id="caption" hidden></div>
-<main><div id="world"></div></main>
-<header><b>MARVEL</b> TREE<small id="stats"></small></header>
-<aside aria-label="İzleme sırası"></aside><aside id="future" aria-label="Devam eden hikâyeler"></aside><div id="finder"><input id="find" type="search" placeholder="Film veya dizi ara" aria-label="Yapım ara" autocomplete="off"><div id="results" hidden></div></div>
-<section><svg style="position:static" width="124" height="110" fill="none" stroke-width="3"><path stroke="#ff475d" d="M14 94V79Q14 66 38 66T62 49V12"/><path stroke="#52c5ff" d="M110 94V79Q110 66 86 66T62 49"/><path stroke="#ffc35a" d="M62 94V49"/><g fill="#fff"><circle cx="62" cy="12" r="6"/><circle cx="62" cy="49" r="5"/><circle cx="14" cy="94" r="5"/><circle cx="62" cy="94" r="5"/><circle cx="110" cy="94" r="5"/></g></svg>
-<h1>İlk hikâyeyi ekle</h1><p>Filmleri ve dizileri → ile sırala.<br>Ortak yapımlar aynı posterde birleşir.</p></section>
-<button id="open" class="add">+ Zincir ekle</button>
-<nav><button title="Uzaklaştır">−</button><button title="Ağacı sığdır">⛶</button><button title="Yakınlaştır">+</button><button id="center" style="font-size:14px">Endgame</button><select id="series" aria-label="Seriye git"></select></nav>
-<dialog><form><h2>Yeni hikâye zinciri</h2><input required placeholder="Hikâye kolu" aria-label="Hikâye adı"><input required placeholder="Film → Dizi → Film" aria-label="Zincir"><p>Aynı adlı farklı yapımlar için yılı da yaz. Bu ekleme yalnızca bu tarayıcıda saklanır.</p><div id="error"></div><button type="button">Vazgeç</button> <button class="add">Ekle</button></form></dialog>
+<canvas id="sky" aria-hidden="true"></canvas><main><div id="world"></div></main>
+<header><div class="brand"><b>MARVEL</b>TREE</div><label><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 8l10 5 10-5zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg><select id="series" aria-label="Seriye git"></select><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></label></header><small id="stats"></small>
+<aside aria-label="İzleme sırası"></aside><aside id="future" aria-label="Devam eden hikâyeler"></aside><div id="finder"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l6 6"/></svg><input id="find" type="search" placeholder="Yapım, seri veya yıl ara" aria-label="Yapım ara" autocomplete="off"><kbd>/</kbd><div id="results" hidden></div></div>
+<nav aria-label="Ağaç kontrolleri"><button title="Uzaklaştır"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg></button><button title="Ağacı sığdır"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5M8 20H3v-5M8 9h8v6H8z"/></svg></button><button title="Yakınlaştır"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg></button><output id="zoom"></output><button id="center" title="Endgame’e odaklan"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0M12 1v5m0 12v5M1 12h5m12 0h5M11 12h2"/></svg>Endgame</button></nav><button id="full" title="Tam ekran"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6"/></svg></button>
 <div id="key" hidden><span>↓ Önceki yapımlar</span><span>↑ Devam eden hikâyeler</span><small>İsteğe bağlı bağlantılar listede belirtilir</small></div>
 <script src="stories.js"></script>
 <script>
-const $=s=>document.querySelector(s),world=$('#world'),main=$('main'),dialog=$('dialog')
+const $=s=>document.querySelector(s),world=$('#world'),main=$('main')
 let seen=new Set()
 try{seen=new Set(JSON.parse(localStorage.getItem('marvelTree.seen')||'[]'))}catch{}
-let extra=[],x=0,y=0,z=1,w=0,h=0
-try{extra=JSON.parse(localStorage.marvelTree||'[]')}catch{}
+let x=0,y=0,z=1,w=0,h=0
 function layout(chains){
  const nodes=new Map,edges=[],colors=new Map
  for(const [name,titles] of chains){
@@ -126,57 +213,34 @@ function layout(chains){
  if(queue.length!==nodes.size)throw Error('Bu bağlantı bir döngü oluşturuyor.')
 
 
- // Use a narrow pass-through point for every intermediate level of a long edge.
  const ids=new Map(catalog.map(([id,,,,title])=>[title,id]))
- const rows=[]
- const row=i=>rows[i]??=[]
  for(const n of queue){
    n.level=Math.max(n.level,meta.get(n.title)?.row??0)
    for(const child of n.out)child.level=Math.max(child.level,n.level+1)
    n.key=ids.get(n.title)||n.title
    n.half=162
-   n.adj=[]
-   row(n.level).push(n)
  }
- for(const edge of edges){
-   const {a,b}=edge
-   edge.points=[a]
-   for(let i=a.level+1;i<b.level;i++){
-     const p={key:a.key+'>'+b.key,level:i,half:48,adj:[]}
-     row(i).push(p)
-     edge.points.push(p)
-   }
-   edge.points.push(b)
-   for(let i=1;i<edge.points.length;i++){
-     const p=edge.points[i-1],q=edge.points[i]
-     p.adj.push(q);q.adj.push(p)
-   }
- }
- // Keep independent series in fixed columns outside the central story.
- const sideColumns=wings.map((keys,side)=>{
-   const cols=[...new Set(keys.map(k=>meta.get(titles[k]).col))].sort((a,b)=>a-b)
-   return new Map(keys.map(k=>[k,(side?1:-1)*(4150+275*(side?cols.indexOf(meta.get(titles[k]).col):cols.length-1-cols.indexOf(meta.get(titles[k]).col)))]))
- })
- const bands=rows.map((r,i)=>{
-   const keys=levels[i]||[]
-   const band=[]
-   for(const p of r){
-     const key=p.title?p.key:(p.key==='miles>across'?'miles':null)
-     const fixed=sideColumns[0].get(key)??sideColumns[1].get(key)
-     if(fixed===undefined)band.push(p)
-     else p.x=fixed
-   }
-   const rank=p=>keys.includes(p.key)?keys.indexOf(p.key):keys.length
-   band.sort((a,b)=>rank(a)-rank(b))
+ const rows=placeRows(queue,edges)
+ // Keep disconnected series aligned without reserving fixed columns.
+ // A new link to the main story releases the entire branch.
+ const central=new Set(rows.flat().filter(p=>Math.abs(p.rank)<5000))
+ for(const p of central)for(const q of p.adj)central.add(q)
+ const extent=Math.max(4150,...rows.map(row=>row.reduce((w,p)=>w+(central.has(p)?p.half:0),0)+320))
+ for(const band of rows){
    let cursor=-band.reduce((sum,p)=>sum+p.half,0)
+   const imbalance=band.reduce((sum,p)=>sum+(central.has(p)?0:Math.sign(p.rank)*p.half),0)
+   cursor+=imbalance
    for(const p of band){p.x=p.base=cursor+p.half;cursor+=2*p.half}
-   return band
- })
+ }
  // Project neighbor averages onto the ordered row with minimum clearances.
- for(let pass=0;pass<40;pass++)for(const band of bands){
+ for(let pass=0;pass<40;pass++)for(const band of rows){
    const pools=[]
    for(const p of band){
      let w=.12,sum=0
+     if(!central.has(p)){
+       const target=Math.sign(p.rank)*(extent+(Math.abs(p.rank)-10000)*310)
+       w+=12;sum+=12*(target-p.base)
+     }
      for(const q of p.adj){
        const weight=(!p.title&&!q.title)?6:1
        sum+=weight*(q.x-p.base);w+=weight
@@ -194,7 +258,234 @@ function layout(chains){
  const min=Math.min(...all.map(n=>n.x))-pad
  for(const n of all){n.x=Math.round(n.x-min);n.y=(rows.length-1-n.level)*636}
  const width=Math.max(...all.map(n=>n.x))+pad
+ verifyLayout(queue,routes(edges))
  return {queue,edges,colors,width,height:(rows.length-1)*636+276}
+}
+
+// Apply editorial changes atomically. On a failed batch, keep the last
+// valid prefix on screen and report the failing chain before publishing.
+function catalogLayout(changes=newChains,strict=false){
+ if(!changes.length)return layout(stories)
+ try{
+   return layout([...stories,...changes.map(parseChain)])
+ }catch{
+   const accepted=[...stories]
+   let graph=layout(accepted)
+   for(const line of changes){
+     try{
+       accepted.push(parseChain(line))
+       graph=layout(accepted)
+     }catch(error){
+       const message=line+' — '+error.message
+       if(strict)throw Error(message)
+       console.error(message)
+       return graph
+     }
+   }
+   return graph
+ }
+}
+
+// Each long link gets a separate slot in every row it passes through.
+// Catalog positions are preferences, never constraints on the solver.
+function placeRows(queue,edges){
+ const hints=levels.map(keys=>new Map(keys.map((key,i)=>[key,i])))
+ const sides=new Map()
+ wings.forEach((keys,i)=>{
+   const col=k=>meta.get(titles[k])?.col??0
+   const columns=[...new Set(keys.map(col))].sort((a,b)=>i?a-b:b-a)
+   for(const key of keys)sides.set(key,(i?1:-1)*(10000+columns.indexOf(col(key))))
+ })
+ const preferred=queue.map(n=>n.level)
+ const parents=new Map(queue.map(n=>[n,[]]))
+ for(const {a,b} of edges)parents.get(b).push(a)
+ function build(){
+   const rows=Array.from({length:1+Math.max(0,...queue.map(n=>n.level))},()=>[])
+   for(const n of queue){
+     n.adj=[];n.rank=sides.get(n.key)??hints[n.level]?.get(n.key)??0
+     rows[n.level].push(n)
+   }
+   for(const edge of edges){
+     const {a,b}=edge
+     edge.points=[a]
+     for(let i=a.level+1;i<b.level;i++){
+       const key=a.key+'>'+b.key
+       const rank=hints[i]?.get(key)??(a.rank+(b.rank-a.rank)*(i-a.level)/(b.level-a.level))
+       const p={key,rank,level:i,half:48,adj:[]}
+       rows[i].push(p);edge.points.push(p)
+     }
+     edge.points.push(b)
+     for(let i=1;i<edge.points.length;i++){
+       const p=edge.points[i-1],q=edge.points[i]
+       p.adj.push(q);q.adj.push(p)
+     }
+   }
+   for(const row of rows)row.sort((a,b)=>a.rank-b.rank)
+   return rows
+ }
+ const reversed=rows=>{
+   for(const row of rows){
+     let right=-1
+     for(const p of row){
+       let max=right
+       for(const q of p.adj)if(q.level>p.level){
+         const j=rows[q.level].indexOf(q)
+         if(j<right)return true
+         max=Math.max(max,j)
+       }
+       right=max
+     }
+   }
+   return false
+ }
+ const tried=new Set()
+ function attempt(){
+   const signature=queue.map(n=>n.level).join(',')
+   if(tried.has(signature))return
+   tried.add(signature)
+   const rows=build()
+   if(!reversed(rows)||orderRows(rows)&&!reversed(rows))return rows
+ }
+ let result=attempt()
+ if(result)return result
+ // If a row cannot be ordered, move flexible roots and leaves nearer
+ // their neighbors, then try compact forward and backward layering.
+ function compact(){
+   for(const n of queue)n.level=Math.max(0,...parents.get(n).map(p=>p.level+1))
+ }
+ for(const mode of ['roots','leaves','both','early','late']){
+   queue.forEach((n,i)=>n.level=preferred[i])
+   if(mode==='early'||mode==='late')compact()
+   if(mode==='leaves'||mode==='both')
+     for(const n of queue)if(!n.out.length&&parents.get(n).length)
+       n.level=Math.max(...parents.get(n).map(p=>p.level+1))
+   if(mode==='roots'||mode==='both'||mode==='late')
+     for(const n of [...queue].reverse())if(n.out.length&&(mode==='late'||!parents.get(n).length))
+       n.level=Math.min(...n.out.map(p=>p.level-1))
+   result=attempt()
+   if(result)return result
+ }
+ // Two forks that rejoin the same destinations may need distinct
+ // heights on both ends. Stagger branching and merging nodes only.
+ for(const reverse of [false,true]){
+   compact()
+   const groups=new Map()
+   for(const n of queue){
+     if(n.out.length<2&&parents.get(n).length<2)continue
+     if(!groups.has(n.level))groups.set(n.level,[])
+     groups.get(n.level).push(n)
+   }
+   const offsets=new Map()
+   for(const group of groups.values()){
+     if(reverse)group.reverse()
+     group.forEach((p,i)=>offsets.set(p,i%3))
+   }
+   for(const n of queue)n.level=Math.max(0,...parents.get(n).map(p=>p.level+1))+(offsets.get(n)||0)
+   result=attempt()
+   if(result)return result
+ }
+ throw Error('Kesişmesiz yerleşim bulunamadı. Son eklenen bağlantıları kontrol edin.')
+}
+
+// For disjoint segments (a,b) and (c,d), a<c iff b<d. Propagate
+// these implications and transitive order, undoing only failed choices.
+function orderRows(rows){
+ const points=rows.flat(),size=points.length
+ points.forEach((p,i)=>{p.id=i;p.before=new Set();p.after=new Set()})
+ const rules=new Map(),key=(a,b)=>a.id*size+b.id
+ function imply(a,b,c,d){
+   const k=key(a,b)
+   if(!rules.has(k))rules.set(k,[])
+   rules.get(k).push([c,d])
+ }
+ for(const row of rows){
+   const segments=[]
+   for(const a of row)for(const b of a.adj)if(b.level>a.level){
+     for(const [c,d] of segments)if(a!==c&&b!==d){
+       imply(a,c,b,d);imply(c,a,d,b);imply(b,d,a,c);imply(d,b,c,a)
+     }
+     segments.push([a,b])
+   }
+ }
+ const trail=[]
+ function force(a,b){
+   const stack=[[a,b]]
+   while(stack.length){
+     const [l,r]=stack.pop()
+     if(l.after.has(r))continue
+     if(r.after.has(l)||l===r)return false
+     l.after.add(r);r.before.add(l);trail.push([l,r])
+     for(const p of l.before)if(!p.after.has(r))stack.push([p,r])
+     for(const p of r.after)if(!l.after.has(p))stack.push([l,p])
+     for(const pair of rules.get(key(l,r))||[])stack.push(pair)
+   }
+   return true
+ }
+ function undo(mark){
+   while(trail.length>mark){
+     const [l,r]=trail.pop()
+     l.after.delete(r);r.before.delete(l)
+   }
+ }
+ // Large implication groups first. A parity conflict already rules out
+ // this layering and avoids trying unrelated branch permutations.
+ const groups=[],visited=new Set()
+ for(const start of rules.keys()){
+   if(visited.has(start))continue
+   const group=new Set([start])
+   let best=start
+   for(const k of group){
+     const i=Math.floor(k/size),j=k%size,reverse=j*size+i
+     if(group.has(reverse))return false
+     visited.add(k);visited.add(reverse)
+     if(rules.get(k).length>rules.get(best).length)best=k
+     for(const [u,v] of rules.get(k))group.add(key(u,v))
+   }
+   const a=points[Math.floor(best/size)],b=points[best%size]
+   groups.push({a,b,weight:group.size,forward:[...group].filter(k=>Math.floor(k/size)<k%size).length*2>=group.size})
+ }
+ groups.sort((a,b)=>b.weight-a.weight)
+ let budget=20000
+ const decisions=[]
+ let i=0
+ while(i<groups.length){
+   const {a,b,forward}=groups[i++]
+   if(a.after.has(b)||b.after.has(a))continue
+   const [l,r]=forward?[a,b]:[b,a]
+   decisions.push({l,r,mark:trail.length,i})
+   if(force(l,r))continue
+   while(true){
+     if(!decisions.length||--budget===0)return false
+     const d=decisions.pop()
+     undo(d.mark);i=d.i
+     if(force(d.r,d.l))break
+   }
+ }
+ for(const row of rows){
+   const pending=new Set(row)
+   for(let j=0;j<row.length;j++){
+     const next=[...pending].find(p=>![...p.before].some(q=>pending.has(q)))
+     if(!next)return false
+     row[j]=next;pending.delete(next)
+   }
+ }
+ return true
+}
+
+function verifyLayout(queue,edges){
+ const gaps=new Map(),occupied=new Map()
+ for(const p of [...queue,...edges.flatMap(e=>e.points.slice(1,-1))]){
+   const row=occupied.get(p.level)||[]
+   if(!Number.isFinite(p.x)||row.some(q=>Math.abs(p.x-q.x)<p.half+q.half-1))
+     throw Error('Poster veya geçiş alanı çakışıyor: '+p.key)
+   row.push(p);occupied.set(p.level,row)
+ }
+ for(const e of edges)for(const step of e.steps){
+   const gap=gaps.get(step.y)||[]
+   for(const s of gap)if((s.from-step.from)*(s.to-step.to)<=0)
+     throw Error('Çakışan çizgi: '+e.a.title+' → '+e.b.title)
+   gap.push(step);gaps.set(step.y,gap)
+ }
 }
 
 // A shared vertical easing curve preserves endpoint order throughout each gap.
@@ -244,15 +535,16 @@ function watchOrder(root,edges,forward=false){
  for(const node of [...pending].sort((a,b)=>rank(a)-rank(b)))visit(node)
  return order
 }
+let clearSelection
 function render(){
- const {queue,edges,colors,width,height}=layout([...stories,...extra])
- w=width;h=height;$('section').hidden=!!queue.length
+ const {queue,edges,colors,width,height}=catalogLayout()
+ w=width;h=height
  world.innerHTML='<svg width="1" height="1"></svg>';$('aside').replaceChildren();$('#future').replaceChildren()
 
  const active=edges
  function updateStats(){
    const done=queue.filter(n=>seen.has(n.key)).length
-   $('#stats').textContent=queue.length+' yapım · '+edges.length+' bağ · '+done+' izlendi'
+   $('#stats').textContent=queue.length+' yapım · '+edges.length+' bağlantı · '+done+' izlendi'
    for(const [n,card] of cards)card.setAttribute('data-seen',String(seen.has(n.key)))
  }
  let selected=null,group=null
@@ -381,14 +673,15 @@ function render(){
    for(const [item,card] of cards)card.setAttribute('aria-pressed',String(item===node))
    highlight(node)
  }
+ clearSelection=()=>pin(null)
  main.onclick=e=>{if(!e.target.closest('article'))pin(null)}
  function go(title){
    const n=queue.find(item=>item.title===title)
    pin(n)
-   const compact=innerWidth<=800
-   const top=innerWidth<=720?110:82
+   const compact=innerWidth<=800&&!landscape()
+   const top=landscape()?58:innerWidth<=720?110:82
    const bottom=compact?innerHeight*.68-120:innerHeight-80
-   z=Math.max(.35,Math.min(1,(bottom-top-16)/276))
+   z=Math.max(.15,Math.min(1,(bottom-top-16)/276))
    x=innerWidth/2-n.x*z;y=(top+bottom)/2-(n.y+138)*z
    move()
  }
@@ -398,7 +691,7 @@ function render(){
  series.replaceChildren()
  for(const name of ['Seriye git',...Object.keys(collections)]){
    const opt=document.createElement('option')
-   opt.textContent=name
+   opt.textContent=collections[name]?name:'Seriler'
    opt.value=collections[name]?name:''
    opt.disabled=!opt.value
    series.append(opt)
@@ -433,6 +726,7 @@ function render(){
    const score=n=>norm(n.title)===query?0:norm(n.title).includes(query)?1:2
    for(const n of queue.filter(n=>terms.every(k=>searchable.get(n).includes(k))).sort((a,b)=>score(a)-score(b)||a.title.localeCompare(b.title))){
      const btn=document.createElement('button')
+     if(Object.hasOwn(posters,n.title))btn.style.backgroundImage='url("'+posters[n.title]+'")'
      btn.textContent=n.title+' · '+[meta.get(n.title)?.year,meta.get(n.title)?.kind??'Özel',seen.has(n.key)?'✓ İzlendi':''].filter(Boolean).join(' · ')
      btn.onclick=()=>{find.value='';results.hidden=true;go(n.title)}
      results.append(btn)
@@ -443,7 +737,9 @@ function render(){
  find.oninput=find.onfocus=search
  find.onkeydown=e=>{if(e.key==='Enter')results.querySelector('button')?.click();if(e.key==='Escape')results.hidden=true}
  document.onpointerdown=e=>{if(!e.target.closest('#finder'))results.hidden=true}
- document.onkeydown=e=>{if(e.key==='Escape')pin(null)}
+ document.onkeydown=e=>{
+   if(e.key==='/'&&e.target!==find&&!e.ctrlKey&&!e.metaKey){e.preventDefault();find.focus()}
+   if(e.key==='Escape')pin(null)}
  find.placeholder='Yapım, seri veya yıl ara';const center=queue.find(n=>n.title===endgame)
  $('#center').onclick=()=>{
  pin(null)
@@ -489,7 +785,7 @@ function render(){
    }
  }
 
- for(const track of routes(active)){
+ for(const track of active){
    const path=document.createElementNS('http://www.w3.org/2000/svg','path')
    path.setAttribute('d',track.d)
    path.setAttribute('stroke-linecap','round')
@@ -502,14 +798,15 @@ function render(){
  for(const n of queue){
  const card=document.createElement('article');card.style.cssText=`left:${n.x-70}px;top:${n.y}px;--color:${n.names.size>1?'white':n.color}`
  cards.push([n,card])
- card.onpointerenter=e=>{if(!selected&&e.pointerType!=='touch'&&!e.buttons)highlight(n)}
+ card.onpointerenter=e=>{if(!selected&&e.pointerType!=='touch'&&!e.buttons)highlight(n);card.onpointermove(e)}
  card.onpointermove=e=>{
    if(z>=.7||e.buttons||e.pointerType==='touch'){caption.hidden=true;return}
    const year=meta.get(n.title)?.year
+   caption.style.backgroundImage=Object.hasOwn(posters,n.title)?'url("'+posters[n.title]+'")':'none'
    caption.textContent=n.title+(year&&year!=='-'?' · '+year:'')
    caption.hidden=false
    caption.style.left=Math.max(6,Math.min(innerWidth-caption.offsetWidth-8,e.clientX+18))+'px'
-   caption.style.top=(e.clientY>innerHeight-96?e.clientY-caption.offsetHeight-14:e.clientY+18)+'px'
+   caption.style.top=(e.clientY>innerHeight-caption.offsetHeight-22?e.clientY-caption.offsetHeight-14:e.clientY+18)+'px'
  }
  card.onpointerleave=card.onpointercancel=()=>{caption.hidden=true;highlight(selected)}
  card.onfocus=()=>{if(!selected&&card.matches(':focus-visible'))highlight(n)}
@@ -547,39 +844,99 @@ function render(){
  updateStats()
  highlight(null)
 }
+let overview=false
 function move(){
+ overview=false
  $('#caption').hidden=true
  if(z<.28)world.setAttribute('data-small','')
  else world.removeAttribute?.('data-small')
- const stroke=Math.min(6,Math.max(3,.8/z))
+ const stroke=Math.min(9,Math.max(3,.9/z))
  world.style.setProperty('--line',stroke)
  world.style.setProperty('--lit',stroke*1.5)
 
- world.style.transform=`translate(${x}px,${y}px) scale(${z})`;main.style.backgroundPosition=`${x}px ${y}px,center`}
+ world.style.transform=`translate(${x}px,${y}px) scale(${z})`;$('#zoom').textContent='%'+Math.round(z*100)}
+function landscape(){return innerHeight<=500&&innerWidth>innerHeight}
 function fit(){
- const top=innerWidth<=720?119:92,bottom=innerHeight-84
+ const top=landscape()?65:innerWidth<=720?119:92,bottom=innerHeight-(landscape()?64:84)
  z=Math.min(1,(innerWidth-30)/w,Math.max(60,bottom-top)/h)
- x=(innerWidth-w*z)/2;y=(top+bottom-h*z)/2;move()
+ x=(innerWidth-w*z)/2;y=(top+bottom-h*z)/2;move();overview=true
 }
 function zoom(k,u=innerWidth/2,v=innerHeight/2){const next=Math.min(3,Math.max(.01,z*k));x=u-(u-x)*next/z;y=v-(v-y)*next/z;z=next;move()}
 main.onwheel=e=>{e.preventDefault();if(!e.shiftKey)zoom(Math.exp(-e.deltaY*.001),e.clientX,e.clientY);else{y-=e.deltaY;x-=e.deltaX;move()}}
-let press,dragOrigin
-main.onpointerdown=e=>{press=[e.clientX,e.clientY];dragOrigin=[x,y];e.target.setPointerCapture(e.pointerId)}
-main.addEventListener('click',e=>{if(e.detail&&press&&Math.hypot(e.clientX-press[0],e.clientY-press[1])>5)e.stopPropagation()},true)
-main.onpointermove=e=>{if(e.target.hasPointerCapture(e.pointerId)&&Math.hypot(e.clientX-press[0],e.clientY-press[1])>5){x=dragOrigin[0]+e.clientX-press[0];y=dragOrigin[1]+e.clientY-press[1];move()}}
+// Rebase whenever fingers join or leave, keeping the same map point under the midpoint.
+const pointers=new Map()
+let gesturing=false
+function gestureFrame(){
+ const [a,b]=pointers.values()
+ if(!b)return {...a,distance:0}
+ return {u:(a.u+b.u)/2,v:(a.v+b.v)/2,distance:Math.hypot(a.u-b.u,a.v-b.v)}
+}
+main.onpointerdown=e=>{
+ if(e.button!==0)return
+ gesturing=pointers.size>0
+ pointers.set(e.pointerId,{u:e.clientX,v:e.clientY})
+ const target=e.target.closest('article')||main
+ target.setPointerCapture(e.pointerId)
+}
+main.onpointermove=e=>{
+ if(!pointers.has(e.pointerId))return
+ const before=gestureFrame()
+ if(!gesturing&&Math.hypot(e.clientX-before.u,e.clientY-before.v)<=5)return
+ gesturing=true
+ pointers.set(e.pointerId,{u:e.clientX,v:e.clientY})
+ const after=gestureFrame()
+ const ratio=before.distance>1&&after.distance>1?after.distance/before.distance:1
+ x+=after.u-before.u
+ y+=after.v-before.v
+ zoom(ratio,after.u,after.v)
+}
+main.onpointerup=main.onpointercancel=main.onlostpointercapture=e=>{
+ if(e.type==='pointercancel')gesturing=true
+ pointers.delete(e.pointerId)
+}
+main.addEventListener('click',e=>{
+ if(e.detail&&gesturing){e.preventDefault();e.stopPropagation()}
+},true)
 main.ondragstart=()=>false
 const [minus,reset,plus]=$('nav').children
-minus.onclick=()=>zoom(.8);reset.onclick=()=>{render();fit()};let vw=innerWidth,vh=innerHeight;onresize=()=>{if(z<.15){vw=innerWidth;vh=innerHeight;fit();return}x+=(innerWidth-vw)/2;y+=(innerHeight-vh)/2;vw=innerWidth;vh=innerHeight;move()};plus.onclick=()=>zoom(1.25)
-$('#open').onclick=()=>dialog.showModal();$('dialog button').onclick=()=>dialog.close()
-$('form').onsubmit=e=>{
- e.preventDefault()
- const [name,line]=Array.from(document.querySelectorAll('input'),i=>i.value.trim())
- const titles=line.split(/->|→/).map(t=>t.trim())
- if(!name||titles.some(t=>!t))return $('#error').textContent='Eksik alanları doldur.'
- const next=[...extra,[name,titles]]
- try{layout([...stories,...next]);localStorage.marvelTree=JSON.stringify(next)}catch(err){$('#error').textContent=err.message;return}
- extra=next;render();fit();dialog.close();e.target.reset();$('#error').textContent=''
+minus.onclick=()=>zoom(.8);reset.onclick=()=>{clearSelection();fit()};let vw=innerWidth,vh=innerHeight;onresize=()=>{if(overview){vw=innerWidth;vh=innerHeight;fit();return}x+=(innerWidth-vw)/2;y+=(innerHeight-vh)/2;vw=innerWidth;vh=innerHeight;move()};plus.onclick=()=>zoom(1.25)
+
+function paintSky(){
+ const canvas=$('#sky')
+ if(!canvas.getContext)return
+ const ctx=canvas.getContext('2d')
+ canvas.width=1920;canvas.height=1080
+ let seed=97
+ const random=()=> (seed=seed*16807%2147483647)/2147483647
+ // Layer translucent noise at different scales for a soft dust cloud.
+ const dust=document.createElement('canvas'), brush=dust.getContext('2d')
+ for(let scale=8;scale<=512;scale*=2){
+   dust.width=scale*2;dust.height=scale
+   for(let i=0;i<scale*scale*2;i++){
+     brush.fillStyle='rgba(0,0,0,'+random()*.24+')'
+     brush.fillRect(i%dust.width,Math.floor(i/dust.width),1,1)
+   }
+   ctx.drawImage(dust,0,0,1920,1080)
+ }
+ for(let i=0;i<3100;i++){
+   const a=random()*1920,b=random()*1080,r=.35+random()**5*1.45
+   ctx.fillStyle='rgba(213,224,255,'+(.15+random()*.55)+')'
+   ctx.fillRect(a,b,r,r)
+   if(i%84===0){
+     ctx.fillRect(a-3,b,7,.6);ctx.fillRect(a,b-3,.6,7)
+   }
+ }
+ const full=$('#full')
+ full.hidden=!document.fullscreenEnabled
+ full.onclick=async()=>{
+   try{
+     if(document.fullscreenElement)await document.exitFullscreen()
+     else await document.documentElement.requestFullscreen()
+   }catch{full.hidden=true}
+ }
+ document.onfullscreenchange=()=>{full.title=document.fullscreenElement?'Tam ekrandan çık':'Tam ekran'}
 }
+paintSky()
 render();fit()
 
 </script>

@@ -428,10 +428,18 @@ const crossovers=[
 ]
 const optionalLinks=new Map(crossovers.map(([a,b,why])=>[titles[a]+'→'+titles[b],why]))
 for(const [a,b] of crossovers)paths.push('Karşılaşma '+a+' '+b)
-const stories=paths.map(line=>{
- const [name,...ids]=line.split(' ')
+// Yeni bağlantıları buraya "DalAdı başlangıçId hedefId" biçiminde ekle.
+// Satır ve sütunları değiştirmeden node test.cjs ile kontrol et.
+const newChains=[
+ // 'Trevor shang wonder',
+]
+function parseChain(line){
+ const [name,...ids]=line.trim().split(/\s+/)
+ if(!name||!ids.length||ids.some(id=>!Object.hasOwn(titles,id)))
+   throw Error('Geçersiz yapım kodu veya zincir: '+line)
  return [name,ids.map(id=>titles[id])]
-})
+}
+const stories=paths.map(parseChain)
 
 
 
